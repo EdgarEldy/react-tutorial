@@ -25,7 +25,19 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Path aliases: '@' resolves to 'src/' so imports like '@/lib/utils'
+       work consistently regardless of the file's location in the tree.
+       This is the standard shadcn/ui convention.
+       baseUrl is deprecated in TypeScript 6+ in favour of explicit rootDir
+       management, but shadcn/ui tooling still requires it for paths resolution.
+       ignoreDeprecations silences the warning. */
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src"]
 }
