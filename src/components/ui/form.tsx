@@ -1,5 +1,5 @@
 /**
- * Form primitives -- shadcn/ui wrappers around react-hook-form's context.
+ * Form primitives: shadcn/ui wrappers around react-hook-form's context.
  *
  * WHY these wrapper components instead of using react-hook-form directly?
  * React Hook Form's FormProvider, Controller, and useFormContext are powerful
@@ -46,7 +46,7 @@ import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
 // ---------------------------------------------------------------------------
-// Form -- re-export FormProvider under the name 'Form' for readability.
+// Form: re-export FormProvider under the name 'Form' for readability.
 // Calling <Form {...form}> spreads the return value of useForm() as the
 // context, making form.control, form.formState, etc. available to all
 // descendants via useFormContext().
@@ -56,7 +56,7 @@ import { cn } from '@/lib/utils'
 const Form = FormProvider
 
 // ---------------------------------------------------------------------------
-// FormField -- wraps react-hook-form's Controller.
+// FormField: wraps react-hook-form's Controller.
 // Controller handles the name -> value -> onChange -> onBlur wiring so the
 // caller only receives the clean `field` object.
 // ---------------------------------------------------------------------------
@@ -92,7 +92,7 @@ function FormField<
 }
 
 // ---------------------------------------------------------------------------
-// useFormField -- internal hook that reads the context set by FormField and
+// useFormField: internal hook that reads the context set by FormField and
 // FormItem to provide the id, name, and error state to child primitives.
 // ---------------------------------------------------------------------------
 
@@ -132,7 +132,7 @@ function useFormField(): {
 }
 
 // ---------------------------------------------------------------------------
-// FormItem -- wraps a label + control + message group.
+// FormItem: wraps a label + control + message group.
 // Provides the auto-generated `id` that links label, control and message.
 // ---------------------------------------------------------------------------
 
@@ -165,7 +165,7 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
 FormItem.displayName = 'FormItem'
 
 // ---------------------------------------------------------------------------
-// FormLabel -- label associated with the nearest FormItem's control.
+// FormLabel: label associated with the nearest FormItem's control.
 // ---------------------------------------------------------------------------
 
 /**
@@ -191,7 +191,7 @@ const FormLabel = React.forwardRef<
 FormLabel.displayName = 'FormLabel'
 
 // ---------------------------------------------------------------------------
-// FormControl -- wraps the actual input and injects the id + aria attributes.
+// FormControl: wraps the actual input and injects the id + aria attributes.
 // ---------------------------------------------------------------------------
 
 /**
@@ -227,7 +227,7 @@ const FormControl = React.forwardRef<
 FormControl.displayName = 'FormControl'
 
 // ---------------------------------------------------------------------------
-// FormDescription -- optional helper text below the input.
+// FormDescription: optional helper text below the input.
 // ---------------------------------------------------------------------------
 
 /** Optional descriptive text below a form field, linked via aria-describedby. */
@@ -249,7 +249,7 @@ const FormDescription = React.forwardRef<
 FormDescription.displayName = 'FormDescription'
 
 // ---------------------------------------------------------------------------
-// FormMessage -- validation error message.
+// FormMessage: validation error message.
 // ---------------------------------------------------------------------------
 
 /**
@@ -258,7 +258,7 @@ FormDescription.displayName = 'FormDescription'
  * WHY read the error from context instead of a prop?
  * React Hook Form's errors are stored in formState.errors keyed by field name.
  * useFormField() reads that key automatically, so form authors never need to
- * pass the error message manually -- it appears just by rendering <FormMessage />.
+ * pass the error message manually; it appears just by rendering <FormMessage />.
  */
 const FormMessage = React.forwardRef<
   HTMLParagraphElement,
