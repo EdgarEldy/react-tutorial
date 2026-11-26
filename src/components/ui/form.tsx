@@ -41,6 +41,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from 'react-hook-form'
+import { Slot } from '@radix-ui/react-slot'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
@@ -196,15 +197,21 @@ FormLabel.displayName = 'FormLabel'
 /**
  * Wraps an Input (or any form control) and injects the id plus aria-invalid
  * and aria-describedby for screen-reader accessibility.
+ *
+ * WHY Radix Slot instead of a div?
+ * Slot merges its props onto the first child element. This means the `id`,
+ * `aria-invalid`, and `aria-describedby` are set directly on the <input>,
+ * which is required for the <label htmlFor={id}> association to work.
+ * A wrapping <div> with the id would not connect the label to the input.
  */
 const FormControl = React.forwardRef<
-  React.ComponentRef<typeof React.Fragment>,
-  React.ComponentPropsWithoutRef<'div'>
+  React.ComponentRef<typeof Slot>,
+  React.ComponentPropsWithoutRef<typeof Slot>
 >(({ ...props }, ref) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
   return (
-    <div
+    <Slot
       ref={ref}
       id={formItemId}
       // aria-invalid signals the error state to assistive technologies
