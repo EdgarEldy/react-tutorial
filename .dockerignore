@@ -1,0 +1,17 @@
+# .dockerignore -- files excluded from the Docker build context.
+#
+# A smaller build context means faster uploads to the Docker daemon and
+# smaller layers. node_modules is especially important to exclude: it must
+# not be copied into the container because the npm ci inside the builder
+# stage installs the correct versions for the linux/alpine platform.
+
+node_modules
+.git
+.gitignore
+*.md
+.env*
+dist
+coverage
+.vscode
+.idea
+*.log
