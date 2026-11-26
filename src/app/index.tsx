@@ -62,9 +62,10 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 queryClient.setDefaultOptions({
   mutations: {
     onError: (error) => {
-      // The Axios interceptor re-throws AppError, not AxiosError, so the cast
-      // is safe as long as all network calls go through the api/publicApi instances.
-      const appErr = error as AppError
+      // The Axios interceptor re-throws AppError, not AxiosError; casting via
+      // unknown is required because Error and AppError share no common fields.
+      // This is safe as long as all network calls go through api/publicApi.
+      const appErr = error as unknown as AppError
       if (appErr.kind === 'FORBIDDEN') {
         toast.error(appErr.message)
       } else if (appErr.kind === 'SERVER' || appErr.kind === 'NETWORK') {
