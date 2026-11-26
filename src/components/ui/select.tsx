@@ -1,5 +1,5 @@
 /**
- * Select primitives -- shadcn/ui wrapper around @radix-ui/react-select.
+ * Select primitives: shadcn/ui wrapper around @radix-ui/react-select.
  *
  * WHY Radix UI Select instead of a native <select>?
  * Native <select> cannot be styled consistently across browsers. Radix UI's
@@ -28,7 +28,7 @@ const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
 // ---------------------------------------------------------------------------
-// SelectTrigger -- the visible button that opens the dropdown.
+// SelectTrigger: the visible button that opens the dropdown.
 // ---------------------------------------------------------------------------
 
 /**
@@ -65,7 +65,7 @@ const SelectTrigger = React.forwardRef<
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
 
 // ---------------------------------------------------------------------------
-// SelectScrollUpButton / SelectScrollDownButton -- appear when the list overflows.
+// SelectScrollUpButton / SelectScrollDownButton: appear when the list overflows.
 // ---------------------------------------------------------------------------
 
 const SelectScrollUpButton = React.forwardRef<
@@ -97,7 +97,7 @@ const SelectScrollDownButton = React.forwardRef<
 SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName
 
 // ---------------------------------------------------------------------------
-// SelectContent -- the popover that contains the options.
+// SelectContent: the popover that contains the options.
 // ---------------------------------------------------------------------------
 
 /**
@@ -148,7 +148,7 @@ const SelectContent = React.forwardRef<
 SelectContent.displayName = SelectPrimitive.Content.displayName
 
 // ---------------------------------------------------------------------------
-// SelectLabel -- optional group label (not selectable).
+// SelectLabel: optional group label (not selectable).
 // ---------------------------------------------------------------------------
 
 const SelectLabel = React.forwardRef<
@@ -164,7 +164,7 @@ const SelectLabel = React.forwardRef<
 SelectLabel.displayName = SelectPrimitive.Label.displayName
 
 // ---------------------------------------------------------------------------
-// SelectItem -- a single selectable option.
+// SelectItem: a single selectable option.
 // ---------------------------------------------------------------------------
 
 /**
@@ -201,7 +201,7 @@ const SelectItem = React.forwardRef<
 SelectItem.displayName = SelectPrimitive.Item.displayName
 
 // ---------------------------------------------------------------------------
-// SelectSeparator -- horizontal rule between groups.
+// SelectSeparator: horizontal rule between groups.
 // ---------------------------------------------------------------------------
 
 const SelectSeparator = React.forwardRef<
