@@ -1,0 +1,106 @@
+/**
+ * Root application component.
+ *
+ * WHY a separate App component in src/app/index.tsx?
+ * The entry point (src/main.tsx) is responsible only for mounting the React
+ * tree to the DOM. This file is the root of the React component tree:
+ * it configures all providers and starts the session restore on mount.
+ * Separating entry point from root component makes the root component testable
+ * in isolation without needing a real DOM element.
+ *
+ * Provider hierarchy (innermost to outermost is last-to-first in the JSX):
+ * 1. QueryClientProvider -- makes the TanStack Query cache available to all hooks
+ * 2. RouterProvider     -- gives all components access to the router context
+ * 3. Toaster            -- mounts the toast notification portal
+ *
+ * Session restore:
+ * On every page load, useEffect reads the JWT from localStorage. If the token
+ * exists and is still valid, it calls setToken() to rebuild the Zustand store.
+ * It then calls GET /auth/me to load the user profile. If the token is expired
+ * or the /auth/me call fails, clearToken() wipes the session so the user is
+ * treated as logged out.
+ *
+ * NOTE: auth.service.ts (feature/auth branch) is the eventual caller of
+ * GET /auth/me. For now the restore checks only token validity without the
+ * profile call, which will be completed in the auth branch.
+ */
+
+import { QueryClientProvider } from '@tanstack/react-query'
+import { Suspense, useEffect } from 'react'
+import { Toaster } from 'react-hot-toast'
+import { RouterProvider } from 'react-router-dom'
+import { queryClient } from '@/lib/queryClient'
+import { decodeJwt, isTokenValid } from '@/lib/jwt'
+import { useAuthStore } from '@/stores/auth.store'
+import { router } from './router'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+
+/**
+ * Root React component.
+ *
+ * Mounts all providers and initiates session restore on first render.
+ * This is the component rendered by src/main.tsx.
+ *
+ * @returns {JSX.Element} Fully-configured application tree
+ */
+export function App(): JSX.Element {
+  const { setToken, clearToken } = useAuthStore()
+
+  useEffect(() => {
+    // Attempt to restore the session from a previously stored JWT.
+    // This runs once on mount (empty dependency array).
+    const stored = localStorage.getItem('token')
+
+    if (!stored) return
+
+    const claims = decodeJwt(stored)
+
+    if (!claims || !isTokenValid(claims)) {
+      // Token is missing, malformed or expired: clear any stale state.
+      clearToken()
+      return
+    }
+
+    // Token is valid: rebuild the Zustand store from it.
+    // The user profile (currentUser) will be loaded by the auth service in
+    // feature/auth when it calls GET /auth/me after restoring the session.
+    setToken(stored)
+
+    // NOTE: auth.service.getCurrentUser() is called here in feature/auth.
+    // The import is intentionally deferred until that branch adds the service.
+  }, [setToken, clearToken])
+
+  return (
+    // QueryClientProvider makes `queryClient` available to every useQuery and
+    // useMutation hook in the tree via React Context.
+    <QueryClientProvider client={queryClient}>
+      {/*
+        Suspense is required when using React.lazy() for code splitting.
+        It renders the fallback while a lazy-loaded component chunk is being
+        downloaded. Without it, React throws an error when it encounters a
+        Suspense boundary with no Suspense wrapper.
+      */}
+      <Suspense fallback={<LoadingSpinner label="Loading page..." />}>
+        {/* RouterProvider renders the matched route and all its layout wrappers */}
+        <RouterProvider router={router} />
+      </Suspense>
+
+      {/*
+        Toaster renders the toast notification container.
+        It must be outside RouterProvider so it is not unmounted on navigation.
+        position="top-right" matches the design mockup.
+      */}
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          // Default toast duration: 4 seconds
+          duration: 4000,
+          style: {
+            borderRadius: '8px',
+            fontSize: '14px',
+          },
+        }}
+      />
+    </QueryClientProvider>
+  )
+}
