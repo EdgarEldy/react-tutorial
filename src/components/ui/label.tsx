@@ -1,5 +1,5 @@
 /**
- * Label primitive -- shadcn/ui accessible form label.
+ * Label primitive: shadcn/ui accessible form label.
  *
  * WHY Radix UI Label instead of a plain <label>?
  * @radix-ui/react-label associates itself with the nearest form control using
@@ -8,7 +8,7 @@
  * field wrapper (it suppresses the click so the cursor does not change to 'default').
  *
  * This component is used by the Form primitive (form.tsx) so form authors
- * do not import it directly -- they use <FormLabel> which wraps it.
+ * do not import it directly; they use <FormLabel> which wraps it.
  */
 
 import * as React from 'react'
