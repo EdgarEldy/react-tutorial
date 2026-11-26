@@ -38,7 +38,8 @@ Object.defineProperty(window, 'location', {
 // Each test registers its own handler via server.use(); resetHandlers() cleans up after each test.
 const server = setupServer()
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+// MSW v3 renamed the option from onUnhandledRequest to onUnhandledFrame
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
 afterEach(() => {
