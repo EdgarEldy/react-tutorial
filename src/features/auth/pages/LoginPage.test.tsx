@@ -70,7 +70,8 @@ const USER_RESPONSE: UserResponse = {
 const BASE = '/api/v1'
 const server = setupServer()
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }))
+// MSW v3 renamed the option from onUnhandledRequest to onUnhandledFrame
+beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }))
 afterAll(() => server.close())
 afterEach(() => {
   server.resetHandlers()
