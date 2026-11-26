@@ -1,3 +1,9 @@
+// The react-refresh/only-export-components rule is disabled for this file
+// because it is a router configuration module, not a component module.
+// It exports `router` (a plain object) alongside lazy component references.
+// Fast refresh does not apply to configuration modules; this is intentional.
+/* eslint-disable react-refresh/only-export-components */
+
 /**
  * Application router.
  *
