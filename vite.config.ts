@@ -21,6 +21,20 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      // Proxy all /api/v1 requests to the Spring Boot backend during development.
+      // This avoids CORS issues: the browser thinks it is talking to localhost:5173
+      // while Vite forwards the request to localhost:8080.
+      // In production, nginx handles the same proxy (see nginx.conf).
+      '/api/v1': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        // Do not rewrite the path: /api/v1/categories -> http://localhost:8080/api/v1/categories
+        rewrite: (path) => path,
+      },
+    },
+  },
   test: {
     // jsdom simulates a browser DOM in Node.js so React components can render.
     environment: 'jsdom',
