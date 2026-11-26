@@ -1,5 +1,5 @@
 /**
- * ActivateAccountPage -- handles POST /api/v1/auth/activate-account.
+ * ActivateAccountPage: handles POST /api/v1/auth/activate-account.
  *
  * WHY this page exists:
  * Registration creates a disabled account. The backend sends a 6-digit OTP
