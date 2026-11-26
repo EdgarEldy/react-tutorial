@@ -222,7 +222,7 @@ export function Shell(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// NavItem helper -- a styled navigation link with active state
+// NavItem: a styled navigation link with active state
 // ---------------------------------------------------------------------------
 
 interface NavItemProps {
