@@ -1,5 +1,5 @@
 /**
- * Auth service -- Axios wrappers for all /api/v1/auth endpoints.
+ * Auth service: Axios wrappers for all /api/v1/auth endpoints.
  *
  * WHY a service layer?
  * Components and hooks must never call Axios directly. The service is the only
@@ -7,10 +7,10 @@
  * which Axios instance to use (publicApi vs api).
  *
  * Key distinction between instances:
- * - publicApi: login, register, activate, forgot/reset password -- no auth header.
+ * - publicApi: login, register, activate, forgot/reset password (no auth header).
  *   Using the authenticated `api` instance here would cause 401 errors from an
  *   expired token to redirect the user away from the login page.
- * - api: logout, refreshToken, getCurrentUser -- require a valid JWT.
+ * - api: logout, refreshToken, getCurrentUser (require a valid JWT).
  *
  * All service functions return the inner data (ApiResponse<T>.data), never
  * the full envelope. Components and hooks receive typed domain objects.
@@ -33,7 +33,7 @@ import type {
 } from '../types'
 
 // ---------------------------------------------------------------------------
-// Public auth endpoints (publicApi -- no Authorization header)
+// Public auth endpoints (publicApi: no Authorization header)
 // ---------------------------------------------------------------------------
 
 /**
@@ -115,7 +115,7 @@ export async function resetPassword(token: string, body: ResetPasswordRequest): 
 }
 
 // ---------------------------------------------------------------------------
-// Authenticated auth endpoints (api instance -- requires a valid JWT)
+// Authenticated auth endpoints (api instance: requires a valid JWT)
 // ---------------------------------------------------------------------------
 
 /**
