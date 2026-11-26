@@ -9,9 +9,9 @@
  * in isolation without needing a real DOM element.
  *
  * Provider hierarchy (innermost to outermost is last-to-first in the JSX):
- * 1. QueryClientProvider -- makes the TanStack Query cache available to all hooks
- * 2. RouterProvider     -- gives all components access to the router context
- * 3. Toaster            -- mounts the toast notification portal
+ * 1. QueryClientProvider: makes the TanStack Query cache available to all hooks
+ * 2. RouterProvider:     gives all components access to the router context
+ * 3. Toaster:            mounts the toast notification portal
  *
  * Session restore:
  * On every page load, useEffect reads the JWT from localStorage. If the token
