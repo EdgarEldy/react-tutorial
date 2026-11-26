@@ -44,37 +44,14 @@ import { NotFound } from '@/components/layout/NotFound'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { RoleRoute } from '@/components/auth/RoleRoute'
 
-// ---------------------------------------------------------------------------
-// Lazy feature pages -- each import() is a separate network request, downloaded
-// only when the user navigates to that route for the first time.
-// ---------------------------------------------------------------------------
-
-// Auth pages are intentionally NOT under the Shell layout: they have their
-// own full-page centered layout defined within each page component.
-const LoginPage = lazy(() =>
-  import('@/features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
-)
-const RegisterPage = lazy(() =>
-  import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
-)
-const ActivateAccountPage = lazy(() =>
-  import('@/features/auth/pages/ActivateAccountPage').then((m) => ({
-    default: m.ActivateAccountPage,
-  })),
-)
-const ForgotPasswordPage = lazy(() =>
-  import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({
-    default: m.ForgotPasswordPage,
-  })),
-)
-const ResetPasswordPage = lazy(() =>
-  import('@/features/auth/pages/ResetPasswordPage').then((m) => ({
-    default: m.ResetPasswordPage,
-  })),
-)
-const ProfilePage = lazy(() =>
-  import('@/features/auth/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
-)
+// Auth routes -- public (login, register, etc.) and protected (/profile).
+// WHY import from auth.routes.tsx instead of defining inline?
+// Each feature owns its route definitions. The router assembles them without
+// knowing the page component paths, keeping the router file short.
+import {
+  getPublicAuthRoutes,
+  getProtectedAuthRoutes,
+} from '@/features/auth/auth.routes'
 
 // Categories -- public
 const CategoriesPage = lazy(() =>
@@ -161,13 +138,10 @@ const PermissionsPage = lazy(() =>
  */
 export const router = createBrowserRouter([
   // ---------------------------------------------------------------------------
-  // Public auth pages -- no shell layout, full-page centered forms
+  // Public auth pages -- no shell layout, full-page centered forms.
+  // Routes defined in features/auth/auth.routes.tsx.
   // ---------------------------------------------------------------------------
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '/activate-account', element: <ActivateAccountPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
+  ...getPublicAuthRoutes(),
 
   // ---------------------------------------------------------------------------
   // Shell routes -- rendered inside the sidebar + toolbar layout
@@ -186,7 +160,8 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          { path: '/profile', element: <ProfilePage /> },
+          // Protected auth routes (/profile) from auth.routes.tsx
+          ...getProtectedAuthRoutes(),
           { path: '/customers', element: <CustomersPage /> },
           { path: '/customers/:id', element: <CustomerDetailPage /> },
           { path: '/orders', element: <OrdersPage /> },
