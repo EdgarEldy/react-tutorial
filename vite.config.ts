@@ -1,9 +1,15 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import { fileURLToPath } from 'url'
+import { dirname, resolve } from 'path'
 // defineConfig is overloaded to accept both Vite config and Vitest config.
 // Importing from 'vitest/config' gives the merged type.
 import { defineConfig } from 'vitest/config'
+
+// In Vite 8+, the native config loader (ES modules) does not expose the
+// CommonJS __dirname global. We derive an equivalent using import.meta.url.
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -18,7 +24,7 @@ export default defineConfig({
     alias: {
       // '@' maps to the 'src' directory. This must match the 'paths' entry in
       // tsconfig.app.json so TypeScript and Vite agree on the same resolution.
-      '@': path.resolve(__dirname, './src'),
+      '@': resolve(__dirname, './src'),
     },
   },
   server: {
@@ -44,6 +50,9 @@ export default defineConfig({
     // Make describe/it/expect available globally (like Jest) so test files do
     // not need to import them manually.
     globals: true,
+    // Do not fail when no test files are found. This is useful during early
+    // development when tests are added incrementally branch by branch.
+    passWithNoTests: true,
     // Collect coverage from all source files, not just those imported by tests.
     coverage: {
       provider: 'v8',
