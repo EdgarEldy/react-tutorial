@@ -14,7 +14,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-export interface InputProps extends React.ComponentProps<'input'> {}
+export type InputProps = React.ComponentProps<'input'>
 
 /**
  * Styled HTML input element that applies the project's form design tokens.
