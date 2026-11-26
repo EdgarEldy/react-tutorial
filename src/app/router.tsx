@@ -150,7 +150,6 @@ export const router = createBrowserRouter([
     element: <Shell />,
     children: [
       // Public (no auth required)
-      { path: '/', element: <CategoriesPage /> },
       { path: '/categories', element: <CategoriesPage /> },
       { path: '/categories/:id', element: <CategoryDetailPage /> },
       { path: '/products', element: <ProductsPage /> },
@@ -160,6 +159,8 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          // Root redirects to /categories once authenticated
+          { path: '/', element: <CategoriesPage /> },
           // Protected auth routes (/profile) from auth.routes.tsx
           ...getProtectedAuthRoutes(),
           { path: '/customers', element: <CustomersPage /> },
