@@ -44,7 +44,7 @@ import { NotFound } from '@/components/layout/NotFound'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { RoleRoute } from '@/components/auth/RoleRoute'
 
-// Auth routes -- public (login, register, etc.) and protected (/profile).
+// Auth routes: public (login, register, etc.) and protected (/profile).
 // WHY import from auth.routes.tsx instead of defining inline?
 // Each feature owns its route definitions. The router assembles them without
 // knowing the page component paths, keeping the router file short.
@@ -53,7 +53,7 @@ import {
   getProtectedAuthRoutes,
 } from '@/features/auth/auth.routes'
 
-// Categories -- public
+// Categories: public
 const CategoriesPage = lazy(() =>
   import('@/features/categories/pages/CategoriesPage').then((m) => ({
     default: m.CategoriesPage,
@@ -65,7 +65,7 @@ const CategoryDetailPage = lazy(() =>
   })),
 )
 
-// Products -- public
+// Products: public
 const ProductsPage = lazy(() =>
   import('@/features/products/pages/ProductsPage').then((m) => ({ default: m.ProductsPage })),
 )
@@ -75,7 +75,7 @@ const ProductDetailPage = lazy(() =>
   })),
 )
 
-// Customers -- authenticated
+// Customers: authenticated
 const CustomersPage = lazy(() =>
   import('@/features/customers/pages/CustomersPage').then((m) => ({ default: m.CustomersPage })),
 )
@@ -85,7 +85,7 @@ const CustomerDetailPage = lazy(() =>
   })),
 )
 
-// Orders -- authenticated
+// Orders: authenticated
 const OrdersPage = lazy(() =>
   import('@/features/orders/pages/OrdersPage').then((m) => ({ default: m.OrdersPage })),
 )
@@ -95,7 +95,7 @@ const OrderDetailPage = lazy(() =>
   })),
 )
 
-// RBAC administration -- ADMIN only
+// RBAC administration: ADMIN only
 const UsersPage = lazy(() =>
   import('@/features/users/pages/UsersPage').then((m) => ({ default: m.UsersPage })),
 )
@@ -138,13 +138,13 @@ const PermissionsPage = lazy(() =>
  */
 export const router = createBrowserRouter([
   // ---------------------------------------------------------------------------
-  // Public auth pages -- no shell layout, full-page centered forms.
+  // Public auth pages: no shell layout, full-page centered forms.
   // Routes defined in features/auth/auth.routes.tsx.
   // ---------------------------------------------------------------------------
   ...getPublicAuthRoutes(),
 
   // ---------------------------------------------------------------------------
-  // Shell routes -- rendered inside the sidebar + toolbar layout
+  // Shell routes: rendered inside the sidebar + toolbar layout
   // ---------------------------------------------------------------------------
   {
     element: <Shell />,
