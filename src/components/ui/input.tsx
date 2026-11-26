@@ -1,5 +1,5 @@
 /**
- * Input primitive -- shadcn/ui standard text input.
+ * Input primitive: shadcn/ui standard text input.
  *
  * WHY a wrapper instead of using <input> directly?
  * This component applies the project's design tokens (border-input, ring,
