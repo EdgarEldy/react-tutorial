@@ -28,7 +28,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import type { AppError } from '@/types/api'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import {
   Form,
   FormControl,
@@ -160,8 +160,7 @@ export function LoginPage(): JSX.Element {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input
-                      type="password"
+                    <PasswordInput
                       placeholder="••••••••"
                       autoComplete="current-password"
                       className="w-full"
