@@ -4,8 +4,8 @@
  * WHY a types/ folder per feature?
  * Keeping types next to the feature that uses them avoids circular imports and
  * makes it obvious where the type contract lives. These interfaces mirror the
- * API contract in contracts/API_CONTRACT.md exactly -- snake_case field names
- * and all -- so there is no mapping layer between network and UI.
+ * API contract in contracts/API_CONTRACT.md exactly, using snake_case field names
+ * throughout; there is no mapping layer between network and UI.
  *
  * Rules:
  * - Request types are the bodies we SEND to the backend.
@@ -44,7 +44,7 @@ export interface ActivateAccountRequest {
 
 /**
  * Body for POST /api/v1/auth/login.
- * On 401, the server message is shown inline -- no redirect.
+ * On 401, the server message is shown inline; no redirect.
  */
 export interface LoginRequest {
   email: string
@@ -71,7 +71,7 @@ export interface ResetPasswordRequest {
 
 /**
  * Body for PUT /api/v1/users/{id}.
- * Both fields are optional -- send only the fields that changed.
+ * Both fields are optional; send only the fields that changed.
  */
 export interface UpdateProfileRequest {
   username?: string
