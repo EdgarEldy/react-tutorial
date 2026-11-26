@@ -1,5 +1,5 @@
 /**
- * RegisterPage -- handles POST /api/v1/auth/register.
+ * RegisterPage: handles POST /api/v1/auth/register.
  *
  * WHY this page exists:
  * New users need to create an account before they can access the application.
@@ -8,7 +8,7 @@
  *
  * Key behaviours:
  * - On success: show "check your email" message (no auto-login; account is disabled).
- * - On 422 (BUSINESS_RULE): username or email already taken -- show backend message.
+ * - On 422 (BUSINESS_RULE): username or email already taken; show backend message.
  * - On 400 (VALIDATION): map fieldErrors onto the corresponding form fields.
  * - Password confirmation is validated client-side with a Zod refine().
  */
@@ -101,7 +101,7 @@ export function RegisterPage(): JSX.Element {
         return
       }
       if (error.kind === 'BUSINESS_RULE') {
-        // 422 -- username/email already taken; show inline below the form
+        // 422: username/email already taken; show inline below the form
         setServerError(error.message)
         return
       }
