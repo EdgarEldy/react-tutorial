@@ -1,5 +1,5 @@
 /**
- * LoginPage -- handles POST /api/v1/auth/login.
+ * LoginPage: handles POST /api/v1/auth/login.
  *
  * WHY this page exists:
  * The login screen is the entry point for all authenticated features. It must
@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/form'
 
 // ---------------------------------------------------------------------------
-// Zod schema -- drives both client-side validation and TypeScript types.
+// Zod schema: drives both client-side validation and TypeScript types.
 // z.infer<typeof schema> gives the form's value type with zero extra code.
 // ---------------------------------------------------------------------------
 const loginSchema = z.object({
@@ -56,7 +56,7 @@ type LoginFormValues = z.infer<typeof loginSchema>
  * isPending (disable the submit button), isError, and onSuccess/onError
  * lifecycle hooks without manual state management.
  *
- * @returns Login form page (no Shell layout -- full-page centered)
+ * @returns Login form page (no Shell layout, full-page centered)
  */
 export function LoginPage(): JSX.Element {
   const navigate = useNavigate()
@@ -87,7 +87,7 @@ export function LoginPage(): JSX.Element {
       try {
         // Load the user profile immediately after login so the Shell can show
         // the username. The call is in a try/catch so a /auth/me failure does
-        // not block navigation -- the user is still authenticated by the JWT.
+        // not block navigation; the user is still authenticated by the JWT.
         const user = await getCurrentUser()
         setCurrentUser(user)
       } catch {
@@ -173,14 +173,14 @@ export function LoginPage(): JSX.Element {
               )}
             />
 
-            {/* Inline 401 error -- shown below all fields, not tied to a specific one */}
+            {/* Inline 401 error shown below all fields, not tied to a specific one */}
             {authError && (
               <p className="text-sm font-medium text-destructive" role="alert">
                 {authError}
               </p>
             )}
 
-            {/* Submit button -- disabled while request is in flight */}
+            {/* Submit button: disabled while request is in flight */}
             <Button type="submit" className="w-full" disabled={mutation.isPending}>
               {mutation.isPending ? 'Signing in...' : 'Sign in'}
             </Button>
