@@ -86,7 +86,8 @@ function renderResetPassword(token: string | null = 'valid-reset-token'): void {
 describe('ResetPasswordPage -- rendering', () => {
   it('renders the new password field', () => {
     renderResetPassword()
-    expect(screen.getByLabelText(/new password/i)).toBeInTheDocument()
+    // Anchored regex avoids matching "Confirm New Password"
+    expect(screen.getByLabelText(/^new password$/i)).toBeInTheDocument()
   })
 
   it('renders the confirm new password field', () => {
@@ -143,7 +144,7 @@ describe('ResetPasswordPage -- client-side validation', () => {
   it('shows an error when the two passwords do not match', async () => {
     renderResetPassword()
     // Fill both fields with different values to trigger the Zod refine check
-    await userEvent.type(screen.getByLabelText(/new password/i), 'newpassword123')
+    await userEvent.type(screen.getByLabelText(/^new password$/i), 'newpassword123')
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'differentpassword')
     await userEvent.click(screen.getByRole('button', { name: /reset password/i }))
     await waitFor(() => {
@@ -178,7 +179,7 @@ describe('ResetPasswordPage -- 400 token error', () => {
       ),
     )
     renderResetPassword()
-    await userEvent.type(screen.getByLabelText(/new password/i), 'newpassword123')
+    await userEvent.type(screen.getByLabelText(/^new password$/i), 'newpassword123')
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'newpassword123')
     await userEvent.click(screen.getByRole('button', { name: /reset password/i }))
 
@@ -207,7 +208,7 @@ describe('ResetPasswordPage -- 400 token error', () => {
       ),
     )
     renderResetPassword()
-    await userEvent.type(screen.getByLabelText(/new password/i), 'newpassword123')
+    await userEvent.type(screen.getByLabelText(/^new password$/i), 'newpassword123')
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'newpassword123')
     await userEvent.click(screen.getByRole('button', { name: /reset password/i }))
 
@@ -229,7 +230,7 @@ describe('ResetPasswordPage -- success', () => {
       http.post(`${BASE}/auth/reset-password`, () => HttpResponse.json(ok(null))),
     )
     renderResetPassword()
-    await userEvent.type(screen.getByLabelText(/new password/i), 'newpassword123')
+    await userEvent.type(screen.getByLabelText(/^new password$/i), 'newpassword123')
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'newpassword123')
     await userEvent.click(screen.getByRole('button', { name: /reset password/i }))
 
@@ -254,7 +255,7 @@ describe('ResetPasswordPage -- submit button', () => {
       }),
     )
     renderResetPassword()
-    await userEvent.type(screen.getByLabelText(/new password/i), 'newpassword123')
+    await userEvent.type(screen.getByLabelText(/^new password$/i), 'newpassword123')
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'newpassword123')
     await userEvent.click(screen.getByRole('button', { name: /reset password/i }))
 
