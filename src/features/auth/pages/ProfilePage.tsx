@@ -144,7 +144,7 @@ export function ProfilePage(): JSX.Element {
       <PageHeader
         title="My Profile"
         description="Your account details and assigned permissions"
-        action={
+        actions={
           <Button variant="outline" onClick={openEdit}>
             Edit profile
           </Button>
