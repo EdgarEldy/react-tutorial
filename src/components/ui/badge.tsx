@@ -1,5 +1,5 @@
 /**
- * Badge component -- small inline status indicator.
+ * Badge component: small inline status indicator.
  *
  * WHY a Badge instead of coloured text?
  * Badges communicate status visually (enabled/disabled, locked, order status)
