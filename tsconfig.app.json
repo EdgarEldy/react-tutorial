@@ -16,6 +16,11 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Strict mode: enables strictNullChecks, noImplicitAny, strictFunctionTypes, etc.
+       This is non-negotiable for the tutorial -- catching null/undefined errors at
+       compile time rather than at runtime is one of the core lessons. */
+    "strict": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
