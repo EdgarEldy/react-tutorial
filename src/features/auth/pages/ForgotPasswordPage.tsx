@@ -1,5 +1,5 @@
 /**
- * ForgotPasswordPage -- handles POST /api/v1/auth/forgot-password.
+ * ForgotPasswordPage: handles POST /api/v1/auth/forgot-password.
  *
  * WHY this page exists:
  * Users who cannot remember their password need a self-service reset path.
