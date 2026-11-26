@@ -6,10 +6,70 @@
 @import "tailwindcss";
 
 /*
+  @theme: Register CSS variables as Tailwind design tokens.
+
+  WHY @theme instead of a tailwind.config.js?
+  Tailwind v4 moves all configuration into CSS. The @theme block maps CSS
+  variable names (--color-*) to Tailwind's utility class generation engine.
+  Defining --color-background here means 'bg-background', 'text-background',
+  etc. are valid utility classes throughout the entire app.
+
+  The pattern is:
+    @theme { --color-{name}: hsl(var(--{name})); }
+  which generates:
+    bg-{name}, text-{name}, border-{name}, fill-{name}, ring-{name}
+
+  This is the shadcn/ui convention for Tailwind v4.
+*/
+@theme {
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  /* Sidebar design tokens, used by Shell.tsx */
+  --color-sidebar-background: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+}
+
+/*
   CSS custom properties for the design system.
   Defining colors as tokens here rather than hard-coded hex values means the
   entire UI can switch themes by swapping variable values, which is exactly
-  what the dark/light toggle on the shell will do via the `dark` class on <html>.
+  what the dark/light toggle on the shell does via the `dark` class on <html>.
 
   These variable names follow the shadcn/ui convention so that shadcn component
   source code can reference them directly with `hsl(var(--primary))` etc.
@@ -48,7 +108,7 @@
 
   /*
     Dark mode overrides: when the `dark` class is on <html>, these values
-    replace the light defaults. The shell component will add/remove this class.
+    replace the light defaults. The shell component adds/removes this class.
   */
   .dark {
     --background: 224 71.4% 4.1%;
