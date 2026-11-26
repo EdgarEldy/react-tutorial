@@ -63,7 +63,8 @@ const BASE = '/api/v1'
 
 const server = setupServer()
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+// MSW v3 renamed the option from onUnhandledRequest to onUnhandledFrame
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 
