@@ -1,0 +1,68 @@
+# Continuous Integration workflow.
+#
+# WHY this workflow?
+# Running lint, tests and a production build on every push and pull request
+# means broken code is caught before it reaches develop or master. The build
+# step verifies that TypeScript compiles cleanly -- even if the dev server
+# was forgiving about type errors, 'tsc -b && vite build' is strict.
+#
+# The workflow runs on:
+# - Every push to any branch (catches issues early)
+# - Every pull request targeting develop or master (gates the merge)
+
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - develop
+      - master
+
+jobs:
+  ci:
+    name: Lint, Test and Build
+    # Use the latest LTS version of Ubuntu for reproducibility.
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        # Run against the active LTS Node.js versions. Node 20 is LTS as of 2024.
+        node-version: [20.x]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          # Cache npm dependencies so the install step is fast on repeated runs.
+          # The cache key includes package-lock.json so it is invalidated when
+          # dependencies change.
+          cache: 'npm'
+
+      - name: Install dependencies
+        # 'ci' installs from package-lock.json exactly, without updating it.
+        # This ensures CI uses the same versions as the developer's machine.
+        run: npm ci
+
+      - name: Lint
+        # ESLint checks code style and potential bugs. The 'lint' script in
+        # package.json runs eslint . with the project's ESLint config.
+        run: npm run lint
+
+      - name: Test
+        # Vitest runs in non-interactive mode ('vitest run').
+        # All tests must pass before the build step runs.
+        run: npm test
+
+      - name: Build
+        # 'tsc -b && vite build' compiles TypeScript and bundles the app.
+        # This is the final gate: a successful build means the code is
+        # deployable. TypeScript strict errors that slipped past the dev
+        # server will surface here.
+        run: npm run build
