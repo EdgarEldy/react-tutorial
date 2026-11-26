@@ -28,6 +28,10 @@
  *   </Form>
  */
 
+// useFormField is a hook exported alongside components; fast-refresh does not
+// apply to files that mix hooks and components. This is a known shadcn pattern.
+/* eslint-disable react-refresh/only-export-components */
+
 import * as React from 'react'
 import {
   Controller,
