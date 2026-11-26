@@ -129,7 +129,8 @@ export function LoginPage(): JSX.Element {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          {/* noValidate disables HTML5 built-in validation so Zod/React Hook Form runs instead */}
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {/* Email field */}
             <FormField
               control={form.control}
