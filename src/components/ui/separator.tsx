@@ -1,5 +1,5 @@
 /**
- * Separator primitive -- shadcn/ui wrapper around @radix-ui/react-separator.
+ * Separator primitive: shadcn/ui wrapper around @radix-ui/react-separator.
  *
  * WHY Radix UI Separator?
  * @radix-ui/react-separator renders an <hr> element with the correct
