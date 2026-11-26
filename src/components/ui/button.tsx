@@ -89,4 +89,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 Button.displayName = 'Button'
 
+// buttonVariants is a utility function, not a component, but it must be
+// exported alongside Button for use in other components (e.g. NavLink styling).
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants }
