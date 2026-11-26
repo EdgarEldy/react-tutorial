@@ -1,5 +1,5 @@
 /**
- * ResetPasswordPage -- handles POST /api/v1/auth/reset-password?token=...
+ * ResetPasswordPage: handles POST /api/v1/auth/reset-password?token=...
  *
  * WHY this page exists:
  * The user arrives here from the password-reset email link, which includes a
@@ -80,7 +80,7 @@ export function ResetPasswordPage(): JSX.Element {
     onError: (error: AppError) => {
       setServerError(null)
       if (error.kind === 'VALIDATION') {
-        // 400: token invalid or expired -- show inline
+        // 400: token invalid or expired; show inline
         setServerError(error.message)
         return
       }
