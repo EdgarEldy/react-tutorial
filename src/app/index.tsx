@@ -32,6 +32,8 @@ import { RouterProvider } from 'react-router-dom'
 import { queryClient } from '@/lib/queryClient'
 import { decodeJwt, isTokenValid } from '@/lib/jwt'
 import { useAuthStore } from '@/stores/auth.store'
+import { toast } from '@/lib/toast'
+import type { AppError } from '@/types/api'
 import { router } from './router'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
@@ -43,6 +45,35 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
  *
  * @returns {JSX.Element} Fully-configured application tree
  */
+// ---------------------------------------------------------------------------
+// Global mutation onError handler.
+// Mutations that fail with FORBIDDEN, SERVER, or NETWORK errors would
+// otherwise go unhandled: individual dialogs only handle VALIDATION,
+// CONFLICT, and BUSINESS_RULE inline. Setting this once here means every
+// useMutation in every feature automatically gets a toast for those three
+// kinds without any per-feature boilerplate.
+//
+// CONFLICT and BUSINESS_RULE are intentionally excluded: they carry backend
+// messages that dialogs must display inline to keep the form open and
+// give the user a chance to correct the problem.
+// UNAUTHENTICATED is handled by the Axios interceptor (clear session +
+// redirect), so it never reaches TanStack Query's onError.
+queryClient.setDefaultOptions({
+  mutations: {
+    onError: (error) => {
+      // The Axios interceptor re-throws AppError, not AxiosError, so the cast
+      // is safe as long as all network calls go through the api/publicApi instances.
+      const appErr = error as AppError
+      if (appErr.kind === 'FORBIDDEN') {
+        toast.error(appErr.message)
+      } else if (appErr.kind === 'SERVER' || appErr.kind === 'NETWORK') {
+        toast.error(appErr.message)
+      }
+      // CONFLICT and BUSINESS_RULE are handled inline in dialogs.
+    },
+  },
+})
+
 export function App(): JSX.Element {
   const { setToken, clearToken } = useAuthStore()
 
