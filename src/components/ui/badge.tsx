@@ -10,6 +10,10 @@
  * OrdersPage (order status), ProductDetailPage (active badge).
  */
 
+// badgeVariants is a non-component export used for extending styles elsewhere;
+// disabling the fast-refresh rule is intentional for this shared primitive.
+/* eslint-disable react-refresh/only-export-components */
+
 import { type VariantProps, cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
