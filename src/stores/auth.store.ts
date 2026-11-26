@@ -24,6 +24,7 @@
 import { create } from 'zustand'
 import { decodeJwt } from '@/lib/jwt'
 import type { JwtClaims } from '@/lib/jwt'
+import type { RoleResponse } from '@/types/api'
 
 /** Shape of the authenticated user, loaded from GET /auth/me after login. */
 export interface CurrentUser {
@@ -34,6 +35,7 @@ export interface CurrentUser {
   email: string
   enabled: boolean
   account_locked: boolean
+  roles: RoleResponse[]
 }
 
 /** Full shape of the auth store -- state fields plus actions. */
