@@ -1,12 +1,12 @@
 /**
- * ProfilePage -- authenticated user's own profile view.
+ * ProfilePage: authenticated user's own profile view.
  *
  * WHY this page exists:
  * Any authenticated user needs to see their account details and the roles and
  * permissions they hold. They can also update their username and/or email.
  *
  * Key behaviours:
- * - Loads account info from currentUser (Zustand) -- already set by login/restore.
+ * - Loads account info from currentUser (Zustand), already set by login/restore.
  * - Roles and permissions come from the JWT claims (Zustand), NOT from /auth/me.
  *   This matches the README requirement: "Roles and permissions used by the UI
  *   come from the JWT claims".
@@ -47,7 +47,7 @@ import {
 } from '@/components/ui/form'
 
 // ---------------------------------------------------------------------------
-// Edit profile schema -- both fields optional because only changed values are sent
+// Edit profile schema: both fields optional because only changed values are sent
 // ---------------------------------------------------------------------------
 const editProfileSchema = z.object({
   username: z
@@ -198,7 +198,7 @@ export function ProfilePage(): JSX.Element {
 
       <Separator />
 
-      {/* Roles -- read from JWT claims, not from /auth/me */}
+      {/* Roles: read from JWT claims, not from /auth/me */}
       <div className="rounded-lg border bg-card p-6 space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
           Roles
@@ -217,7 +217,7 @@ export function ProfilePage(): JSX.Element {
         )}
       </div>
 
-      {/* Permissions -- read from JWT claims */}
+      {/* Permissions: read from JWT claims */}
       <div className="rounded-lg border bg-card p-6 space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
           Permissions
