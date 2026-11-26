@@ -26,7 +26,7 @@ import { toast } from '@/lib/toast'
 import type { AppError } from '@/types/api'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import {
   Form,
   FormControl,
@@ -130,8 +130,7 @@ export function ResetPasswordPage(): JSX.Element {
                 <FormItem>
                   <FormLabel>New password</FormLabel>
                   <FormControl>
-                    <Input
-                      type="password"
+                    <PasswordInput
                       placeholder="••••••••"
                       autoComplete="new-password"
                       className="w-full"
@@ -150,8 +149,7 @@ export function ResetPasswordPage(): JSX.Element {
                 <FormItem>
                   <FormLabel>Confirm new password</FormLabel>
                   <FormControl>
-                    <Input
-                      type="password"
+                    <PasswordInput
                       placeholder="••••••••"
                       autoComplete="new-password"
                       className="w-full"
