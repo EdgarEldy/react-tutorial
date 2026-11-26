@@ -1,0 +1,58 @@
+# docker-compose.yml -- local development + integration environment.
+#
+# WHY docker-compose?
+# Running the frontend alongside the Spring Boot backend requires both
+# services to be on the same Docker network so nginx can proxy /api/v1
+# to the backend container. docker-compose creates the network automatically
+# and lets services reference each other by name (e.g. 'backend:8080').
+#
+# Services:
+# - frontend: the React SPA built from the Dockerfile, served by nginx on port 80
+# - backend:  placeholder pointing to the spring-boot-tutorial image; replace
+#             with the actual image name when running the full stack.
+#
+# To start the full stack:
+#   docker-compose up --build
+#
+# The frontend is accessible at http://localhost:3000
+# The backend Swagger UI is accessible at http://localhost:8080/swagger-ui.html
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    ports:
+      # Map host port 3000 to container port 80 to avoid conflicts with the
+      # Vite dev server (port 5173) and the backend (port 8080).
+      - '3000:80'
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    environment:
+      # nginx proxies /api/v1 to the backend service by name. This variable
+      # is not read by nginx at runtime; it is documented here for clarity.
+      - BACKEND_HOST=backend
+      - BACKEND_PORT=8080
+
+  backend:
+    # Replace this with the actual spring-boot-tutorial image when available.
+    # For now this is a placeholder that documents the expected service name
+    # and port used by nginx.conf.
+    image: spring-boot-tutorial:latest
+    ports:
+      - '8080:8080'
+    networks:
+      - app-network
+    # Backend configuration; adjust these to match the spring-boot-tutorial
+    # docker-compose.yml environment variables.
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+
+networks:
+  # A named bridge network so the frontend container can reach the backend
+  # by the service name 'backend' (resolved by Docker's internal DNS).
+  app-network:
+    driver: bridge
