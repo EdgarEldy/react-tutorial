@@ -149,7 +149,8 @@ export function RegisterPage(): JSX.Element {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          {/* noValidate hands validation to Zod so we control error messages */}
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {/* First name and last name in a two-column grid */}
             <div className="grid grid-cols-2 gap-4">
               <FormField
