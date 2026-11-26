@@ -43,6 +43,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { HasRole } from '@/components/auth/HasRole'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
+import { logout } from '@/features/auth/api/auth.service'
 import { cn } from '@/lib/utils'
 
 /**
@@ -80,14 +81,25 @@ export function Shell(): JSX.Element {
   }, [isDark])
 
   /**
-   * Log the user out: call backend logout then clear local session.
-   * The service layer (auth.service.ts, added in feature/auth) calls
-   * POST /auth/logout. Here we clear the session directly because the service
-   * does not exist yet in this branch.
+   * Log the user out: call POST /auth/logout to blacklist the JWT server-side,
+   * then clear the local session and navigate to /login.
+   *
+   * WHY call clearToken() even if the backend call fails?
+   * The business rule states: "logout must call the backend then clear the
+   * session even if the call failed". This prevents a stuck state where the
+   * user cannot log out because the server is temporarily unavailable.
    */
   const handleLogout = (): void => {
-    clearToken()
-    navigate('/login', { replace: true })
+    // Fire-and-forget: the promise is not awaited so the UI responds instantly.
+    // The .catch() ensures clearToken is always called regardless of server state.
+    logout()
+      .catch(() => {
+        // Backend logout failure is non-fatal; local session is cleared below.
+      })
+      .finally(() => {
+        clearToken()
+        navigate('/login', { replace: true })
+      })
   }
 
   return (
