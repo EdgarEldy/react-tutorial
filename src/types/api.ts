@@ -112,6 +112,24 @@ export type ErrorKind =
  * domain type: components switch on `kind`, display `message`, and optionally
  * apply `fieldErrors` to form fields via React Hook Form's `setError`.
  */
+// ---------------------------------------------------------------------------
+// RBAC types (mirrored from UserResponse / RoleResponse in the contract)
+// ---------------------------------------------------------------------------
+
+/** A single permission assigned to a role. */
+export interface PermissionResponse {
+  id: number
+  resource: string
+  action: string
+}
+
+/** A role with its assigned permissions, as returned by the backend. */
+export interface RoleResponse {
+  id: number
+  role_name: string
+  permissions: PermissionResponse[]
+}
+
 export interface AppError {
   kind: ErrorKind
   status: number
