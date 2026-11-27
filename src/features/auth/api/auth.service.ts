@@ -37,12 +37,8 @@ import type {
 // ---------------------------------------------------------------------------
 
 /**
- * Authenticate a user and receive a JWT pair.
- *
- * WHY publicApi instead of api?
- * A 401 from the `api` instance triggers session clear + redirect to /login,
- * which would put the user in an infinite redirect loop from the login page.
- * publicApi's error interceptor normalises to AppError but does NOT redirect.
+ * Authenticate via POST /auth/login using publicApi to avoid the 401-triggered
+ * session-clear redirect that the authenticated api instance would cause.
  *
  * @param body - Email and password credentials
  * @returns AuthResponse with access_token and refresh_token
@@ -54,13 +50,8 @@ export async function login(body: LoginRequest): Promise<AuthResponse> {
 }
 
 /**
- * Register a new user account.
- *
- * The account is created in a disabled state. The backend sends a 6-digit
- * OTP to the provided email. The user must call activateAccount() with that
- * code to enable their account.
- *
- * Returns 422 if the username or email is already taken (BUSINESS_RULE kind).
+ * Register a new user; account is created disabled until the email OTP is
+ * confirmed via activateAccount(). Returns 422 if username or email is taken.
  *
  * @param body - Registration form data including password confirmation
  * @returns UserResponse of the newly created (disabled) account
@@ -71,10 +62,8 @@ export async function register(body: RegisterRequest): Promise<UserResponse> {
 }
 
 /**
- * Activate an account using the 6-digit OTP sent to the user's email.
- *
- * Returns 400 on invalid or expired code (VALIDATION kind). The UI shows
- * the backend message inline and keeps the form open.
+ * Activate a disabled account with the 6-digit OTP from the registration email.
+ * Returns 400 (VALIDATION) when the code is invalid or expired.
  *
  * @param body - Email and 6-digit activation code
  * @returns Updated UserResponse with enabled: true
@@ -85,10 +74,8 @@ export async function activateAccount(body: ActivateAccountRequest): Promise<Use
 }
 
 /**
- * Request a password-reset email.
- *
- * The backend always returns 200 regardless of whether the email exists, to
- * prevent user enumeration. The UI always shows the same neutral confirmation.
+ * Request a password-reset email. The backend always returns 200 regardless
+ * of whether the address exists, to prevent user enumeration.
  *
  * @param body - Email address to send the reset link to
  * @returns void (no meaningful payload)
@@ -98,12 +85,10 @@ export async function forgotPassword(body: ForgotPasswordRequest): Promise<void>
 }
 
 /**
- * Reset a password using the token from the email link.
+ * Reset a password using the one-time token from the email link.
+ * Token is a query param (?token=), not a body field. Returns 400 if expired.
  *
- * The token is a query parameter, not a request body field. Returns 400 if
- * the token is invalid or expired.
- *
- * @param token - Reset token from the query string (?token=...)
+ * @param token - Reset token from the query string
  * @param body - New password and confirmation
  * @returns void (no meaningful payload)
  */
@@ -119,15 +104,8 @@ export async function resetPassword(token: string, body: ResetPasswordRequest): 
 // ---------------------------------------------------------------------------
 
 /**
- * Blacklist the current JWT server-side and end the session.
- *
- * WHY call the backend even if the token is locally cleared?
- * Without the server-side blacklist call, the token would still be valid until
- * it expires. Any copy of the token (e.g. from a browser history) could be
- * reused. The backend invalidates the token's jti claim on this call.
- *
- * The caller (auth store or useLogout hook) must call clearToken() even if
- * this call fails, to ensure the local session is always cleared.
+ * Blacklist the current JWT server-side. The caller must always call
+ * clearToken() after this, even on failure, to avoid a stuck session.
  *
  * @returns void
  */
@@ -136,11 +114,8 @@ export async function logout(): Promise<void> {
 }
 
 /**
- * Exchange a refresh token for a new access token.
- *
- * The refresh token is passed as the Authorization header. The api instance
- * always reads the token from localStorage, so the caller must have stored
- * the refresh token there before calling this function.
+ * Exchange the refresh token (read from localStorage by the api instance)
+ * for a new access_token.
  *
  * @returns New AuthResponse with a fresh access_token
  */
@@ -150,10 +125,8 @@ export async function refreshToken(): Promise<AuthResponse> {
 }
 
 /**
- * Load the authenticated user's profile from the server.
- *
- * Called right after login and during session restore on app startup.
- * The result is stored in the Zustand auth store via setCurrentUser().
+ * Load the authenticated user's profile; called after login and on session
+ * restore. The result is stored in Zustand via setCurrentUser().
  *
  * @returns UserResponse of the currently authenticated user
  */
@@ -163,12 +136,10 @@ export async function getCurrentUser(): Promise<UserResponse> {
 }
 
 /**
- * Update the authenticated user's profile (username and/or email).
- *
- * Returns 422 if the new username or email is already in use by another account.
- *
- * @param id - The user's id from currentUser
- * @param body - Fields to update (both are optional)
+ * Update the user's profile; returns 422 (BUSINESS_RULE) when the new
+ * username or email is already taken by another account.
+ * @param id - The user's numeric id
+ * @param body - Fields to update (username and/or email, both optional)
  * @returns Updated UserResponse
  */
 export async function updateProfile(id: number, body: UpdateProfileRequest): Promise<UserResponse> {
