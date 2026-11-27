@@ -175,7 +175,9 @@ export function RolesPage(): JSX.Element {
         role={formRole ?? null}
       />
 
+      {/* key remounts the dialog on each role so lazy useState re-initializes */}
       <ManagePermissionsDialog
+        key={permRole?.id ?? 'no-role'}
         open={permRole !== null}
         onClose={() => setPermRole(null)}
         role={permRole}
