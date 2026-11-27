@@ -94,10 +94,11 @@ export function Shell(): JSX.Element {
     })
   }
 
-  // Avatar initials: first letter of first and last name.
-  const initials: string = currentUser
-    ? `${currentUser.first_name.charAt(0)}${currentUser.last_name.charAt(0)}`.toUpperCase()
-    : '?'
+  // Avatar initials: guard against null name fields during session restore.
+  const initials: string =
+    currentUser?.first_name && currentUser?.last_name
+      ? `${currentUser.first_name.charAt(0)}${currentUser.last_name.charAt(0)}`.toUpperCase()
+      : '?'
 
   // Primary role label shown under the user's name in the toolbar dropdown.
   const primaryRole: string = roles[0] ?? ''
@@ -198,7 +199,7 @@ export function Shell(): JSX.Element {
                   </div>
                   <div className="text-left leading-tight">
                     <span className="block text-[13px] font-semibold">
-                      {currentUser
+                      {currentUser?.first_name && currentUser?.last_name
                         ? `${currentUser.first_name} ${currentUser.last_name}`
                         : 'Loading...'}
                     </span>
@@ -216,7 +217,7 @@ export function Shell(): JSX.Element {
                       </div>
                       <div>
                         <div className="text-[13.5px] font-bold">
-                          {currentUser
+                          {currentUser?.first_name && currentUser?.last_name
                             ? `${currentUser.first_name} ${currentUser.last_name}`
                             : '...'}
                         </div>
