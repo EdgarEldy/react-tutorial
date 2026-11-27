@@ -8,13 +8,20 @@
  * two admins editing the same user concurrently would each overwrite the other's
  * changes if the full list were sent.
  *
- * WHY disable Save when nothing changed?
- * Sending an empty diff ({}) returns a 400 from the backend. Disabling the
- * button when add and remove are both empty prevents that error while also
- * giving the admin clear visual feedback that they have not made any changes.
+ * WHY no useEffect to sync checkedIds from userDetail?
+ * Calling setState inside a useEffect body triggers the react-hooks/set-state-in-effect
+ * lint rule (eslint-plugin-react-hooks v7+). The recommended fix is to use the
+ * React "key" technique: the parent passes key={user?.id} so the dialog remounts
+ * with fresh state each time a different user is selected. The lazy useState
+ * initializer then reads directly from the user prop on mount.
+ *
+ * WHY no useUser(id) fetch?
+ * GET /api/v1/users (list endpoint) returns UserResponse including the roles
+ * array, so the user prop passed from UsersPage already contains current
+ * assignments. A separate detail fetch is unnecessary.
  */
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -25,7 +32,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
-import { useUser } from '../api/useUsers'
 import { useUpdateUserRoles } from '../api/useUserMutations'
 import { useAllRoles } from '@/features/roles/api/useRoles'
 import type { UserResponse } from '../types'
@@ -44,29 +50,20 @@ interface ManageRolesDialogProps {
 /**
  * Dialog that shows all available roles as checkboxes, pre-checked for the
  * user's current assignments. Save sends only the diff to the backend.
+ * The parent must pass key={user?.id} to reset state when the user changes.
  *
  * @param props - ManageRolesDialogProps
  * @returns Dialog component
  */
 export function ManageRolesDialog({ open, onClose, user }: ManageRolesDialogProps): JSX.Element {
-  // Load full user detail (with current roles) when the dialog is open
-  const { data: userDetail, isLoading: isLoadingUser } = useUser(open ? user?.id : undefined)
-
-  // Load all available roles for the checkbox list
-  const { data: allRoles, isLoading: isLoadingRoles, isError: isRolesError, error: rolesError } = useAllRoles()
-
+  const { data: allRoles, isLoading, isError, error } = useAllRoles()
   const mutation = useUpdateUserRoles()
 
-  // Track which role ids are currently checked
-  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
+  // Initialize from user.roles directly; parent uses key prop to remount on user change
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(
+    () => new Set(user?.roles.map((r) => r.id) ?? []),
+  )
   const [mutationError, setMutationError] = useState<string | null>(null)
-
-  // Sync checkboxes to the user's current roles when data loads
-  useEffect(() => {
-    if (userDetail) {
-      setCheckedIds(new Set(userDetail.roles.map((r) => r.id)))
-    }
-  }, [userDetail])
 
   function handleClose(): void {
     setMutationError(null)
@@ -87,7 +84,7 @@ export function ManageRolesDialog({ open, onClose, user }: ManageRolesDialogProp
   }
 
   function computeDiff(): { add: number[]; remove: number[] } {
-    const original = new Set(userDetail?.roles.map((r) => r.id) ?? [])
+    const original = new Set(user?.roles.map((r) => r.id) ?? [])
     const add: number[] = []
     const remove: number[] = []
 
@@ -125,8 +122,6 @@ export function ManageRolesDialog({ open, onClose, user }: ManageRolesDialogProp
     )
   }
 
-  const isLoading = isLoadingUser || isLoadingRoles
-
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) handleClose() }}>
       <DialogContent className="sm:max-w-md">
@@ -137,12 +132,9 @@ export function ManageRolesDialog({ open, onClose, user }: ManageRolesDialogProp
         </DialogHeader>
 
         {isLoading && <LoadingSpinner />}
+        {isError && <ErrorBanner error={error} />}
 
-        {isRolesError && (
-          <ErrorBanner error={rolesError} />
-        )}
-
-        {!isLoading && !isRolesError && allRoles && (
+        {!isLoading && !isError && allRoles && (
           <div className="max-h-72 space-y-2 overflow-y-auto py-2">
             {allRoles.length === 0 && (
               <p className="text-sm text-muted-foreground">No roles available.</p>
