@@ -133,7 +133,7 @@ describe('CategoryFormDialog -- validation and business rule errors', () => {
     )
     renderDialog(null)
 
-    await userEvent.type(screen.getByRole('textbox', { name: /category name/i }), 'x')
+    await userEvent.type(screen.getByRole('textbox', { name: /category name/i }), 'Books')
     await userEvent.click(screen.getByRole('button', { name: /^create$/i }))
 
     expect(await screen.findByText('Category name must not be blank')).toBeInTheDocument()
