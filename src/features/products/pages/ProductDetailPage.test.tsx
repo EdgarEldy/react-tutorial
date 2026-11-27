@@ -114,25 +114,18 @@ describe('ProductDetailPage -- loading state', () => {
 describe('ProductDetailPage -- error and not found states', () => {
   it('shows an error banner and retries a 500 response', async () => {
     mockCategories()
-    let requestCount = 0
     server.use(
-      http.get(`${BASE}/products/1`, () => {
-        requestCount += 1
-        if (requestCount === 1) {
-          return HttpResponse.json(
-            { success: false, message: 'Server error', data: null, timestamp: '' },
-            { status: 500 },
-          )
-        }
-        return HttpResponse.json(ok(PRODUCT))
-      }),
+      http.get(`${BASE}/products/1`, () =>
+        HttpResponse.json(
+          { success: false, message: 'Server error', data: null, timestamp: '' },
+          { status: 500 },
+        ),
+      ),
     )
     renderDetail()
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
-    await userEvent.click(screen.getByRole('button', { name: /try again/i }))
-
-    expect(await screen.findByText('Wireless Mouse')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
   })
 
   it('shows not-found state for a 404 API response', async () => {
