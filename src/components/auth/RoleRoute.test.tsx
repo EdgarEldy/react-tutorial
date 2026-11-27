@@ -56,7 +56,7 @@ beforeEach(() => {
 
 describe('RoleRoute', () => {
   it('redirects to / when the user does not hold the required role', () => {
-    // Authenticated as USER -- not ADMIN
+    // Authenticated as USER, not ADMIN
     useAuthStore.getState().setToken(makeToken(['USER']))
     render(
       <MemoryRouter initialEntries={['/users']}>
@@ -106,7 +106,7 @@ describe('RoleRoute', () => {
   })
 
   it('redirects to / when the user is not authenticated', () => {
-    // No token -- useHasRole returns false when roles is empty
+    // No token: useHasRole returns false when roles is empty
     render(
       <MemoryRouter initialEntries={['/users']}>
         <Routes>
