@@ -94,11 +94,17 @@ export function Shell(): JSX.Element {
     })
   }
 
-  // Avatar initials: guard against null name fields during session restore.
+  // Initials: prefer first+last initials, fall back to first letter of username.
   const initials: string =
     currentUser?.first_name && currentUser?.last_name
       ? `${currentUser.first_name.charAt(0)}${currentUser.last_name.charAt(0)}`.toUpperCase()
-      : '?'
+      : currentUser?.username?.charAt(0).toUpperCase() ?? '?'
+
+  // Display name: full name when available, username otherwise.
+  const displayName: string =
+    currentUser?.first_name && currentUser?.last_name
+      ? `${currentUser.first_name} ${currentUser.last_name}`
+      : currentUser?.username ?? '...'
 
   // Primary role label shown under the user's name in the toolbar dropdown.
   const primaryRole: string = roles[0] ?? ''
@@ -198,11 +204,7 @@ export function Shell(): JSX.Element {
                     {initials}
                   </div>
                   <div className="text-left leading-tight">
-                    <span className="block text-[13px] font-semibold">
-                      {currentUser?.first_name && currentUser?.last_name
-                        ? `${currentUser.first_name} ${currentUser.last_name}`
-                        : 'Loading...'}
-                    </span>
+                    <span className="block text-[13px] font-semibold">{displayName}</span>
                     <span className="block text-[11px] text-muted-foreground">{primaryRole}</span>
                   </div>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
@@ -216,11 +218,7 @@ export function Shell(): JSX.Element {
                         {initials}
                       </div>
                       <div>
-                        <div className="text-[13.5px] font-bold">
-                          {currentUser?.first_name && currentUser?.last_name
-                            ? `${currentUser.first_name} ${currentUser.last_name}`
-                            : '...'}
-                        </div>
+                        <div className="text-[13.5px] font-bold">{displayName}</div>
                         <div className="text-[12px] text-muted-foreground">
                           {currentUser?.username ?? ''}
                         </div>
