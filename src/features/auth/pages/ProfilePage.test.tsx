@@ -164,7 +164,7 @@ describe('ProfilePage -- rendering', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Edit dialog -- open and pre-population
+// Edit dialog: open and pre-population
 // ---------------------------------------------------------------------------
 
 describe('ProfilePage -- edit dialog', () => {
@@ -258,7 +258,7 @@ describe('ProfilePage -- success', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 422 Business Rule -- username or email already in use
+// 422 Business Rule: username or email already in use
 // ---------------------------------------------------------------------------
 
 describe('ProfilePage -- 422 inline error', () => {
@@ -308,7 +308,7 @@ describe('ProfilePage -- 422 inline error', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 400 Validation -- fieldErrors mapped onto form fields
+// 400 Validation: fieldErrors mapped onto form fields
 // ---------------------------------------------------------------------------
 
 describe('ProfilePage -- 400 field errors', () => {
