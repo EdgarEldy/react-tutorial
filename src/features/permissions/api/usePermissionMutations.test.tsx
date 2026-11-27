@@ -93,7 +93,7 @@ describe('useCreatePermission()', () => {
     const { result } = renderHook(() => useCreatePermission(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ resource: 'PRODUCT', action: 'READ' }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('CONFLICT')
+    expect((result.current.error as unknown as AppError).kind).toBe('CONFLICT')
   })
 })
 
@@ -128,7 +128,7 @@ describe('useDeletePermission()', () => {
     const { result } = renderHook(() => useDeletePermission(), { wrapper: createWrapper() })
     act(() => { result.current.mutate(1) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('BUSINESS_RULE')
-    expect((result.current.error as AppError).message).toBe('Permission is assigned to roles')
+    expect((result.current.error as unknown as AppError).kind).toBe('BUSINESS_RULE')
+    expect((result.current.error as unknown as AppError).message).toBe('Permission is assigned to roles')
   })
 })
