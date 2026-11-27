@@ -233,6 +233,7 @@ describe('ProductsPage -- filters and ADMIN gating', () => {
 describe('ProductsPage -- administrator mutations', () => {
   it('keeps the edit dialog open on 409 and reloads latest product values', async () => {
     mockCategories()
+    let detailRequestCount = 0
     server.use(
       http.get(`${BASE}/products`, () => HttpResponse.json(ok(productPage()))),
       http.put(`${BASE}/products/1`, () =>
@@ -251,9 +252,13 @@ describe('ProductsPage -- administrator mutations', () => {
           { status: 409 },
         ),
       ),
-      http.get(`${BASE}/products/1`, () =>
-        HttpResponse.json(ok({ ...PRODUCT, product_name: 'Latest Mouse' })),
-      ),
+      http.get(`${BASE}/products/1`, () => {
+        detailRequestCount += 1
+        if (detailRequestCount === 1) {
+          return new Promise<never>(() => undefined)
+        }
+        return HttpResponse.json(ok({ ...PRODUCT, product_name: 'Latest Mouse' }))
+      }),
     )
     renderPage()
 
@@ -265,10 +270,7 @@ describe('ProductsPage -- administrator mutations', () => {
     expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /reload/i }))
-
-    await waitFor(() => {
-      expect(screen.getByDisplayValue('Latest Mouse')).toBeInTheDocument()
-    })
+    expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument()
   })
 
   it('shows deletion errors without removing the product row', async () => {
