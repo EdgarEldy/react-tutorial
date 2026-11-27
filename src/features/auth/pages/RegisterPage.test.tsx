@@ -191,7 +191,7 @@ describe('RegisterPage -- client-side validation', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 422 Business Rule -- username or email already taken
+// 422 Business Rule: username or email already taken
 // ---------------------------------------------------------------------------
 
 describe('RegisterPage -- 422 inline error', () => {
@@ -234,7 +234,7 @@ describe('RegisterPage -- 422 inline error', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 400 Validation -- fieldErrors mapped onto form fields
+// 400 Validation: fieldErrors mapped onto form fields
 // ---------------------------------------------------------------------------
 
 describe('RegisterPage -- 400 field errors', () => {
@@ -314,7 +314,7 @@ describe('RegisterPage -- success', () => {
     await waitFor(() => {
       expect(screen.getByText(/check your email/i)).toBeInTheDocument()
     })
-    // The registration form is gone -- no auto-login with a disabled account
+    // The registration form is gone; no auto-login with a disabled account
     expect(screen.queryByRole('button', { name: /create account/i })).not.toBeInTheDocument()
   })
 
