@@ -135,7 +135,7 @@ export function Shell(): JSX.Element {
               </>
             )}
 
-            {/* Administration section -- visible to ADMIN only */}
+            {/* Administration section: visible to ADMIN only */}
             <HasRole role="ADMIN">
               <li className="mt-4 mb-1 px-2 text-xs font-semibold uppercase tracking-wider"
                 style={{ color: 'hsl(var(--sidebar-foreground) / 0.5)' }}>
@@ -201,7 +201,7 @@ export function Shell(): JSX.Element {
           </div>
         </header>
 
-        {/* Scrollable main content area -- route content renders here */}
+        {/* Scrollable main content area: route content renders here */}
         <main className="flex-1 overflow-y-auto p-6">
           {/* <Outlet /> renders the matched child route element.
               This is what React Router replaces with the actual page content. */}
