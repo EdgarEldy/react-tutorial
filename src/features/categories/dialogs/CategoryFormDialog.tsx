@@ -28,12 +28,12 @@ import type { AppError } from '@/types/api'
 import { useCreateCategory, useUpdateCategory } from '../api/useCategoryMutations'
 import type { CategoryResponse } from '../types'
 
-/** Zod schema requiring a category name of at least two characters. */
+/** Zod schema requiring a category name that is not blank. */
 const schema = z.object({
   category_name: z
     .string()
     .trim()
-    .min(2, 'Category name must be at least 2 characters'),
+    .min(1, 'Category name is required'),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -72,6 +72,10 @@ export function CategoryFormDialog({
     form.reset({ category_name: category?.category_name ?? '' })
   }, [category, form])
 
+/**
+ * Reset the form and close the controlled dialog.
+ * @returns Nothing
+ */
   function handleClose(): void {
     form.reset()
     createMutation.reset()
@@ -79,6 +83,11 @@ export function CategoryFormDialog({
     onClose()
   }
 
+/**
+ * Map a backend validation or business error onto the category form.
+ * @param error - Mapped application error thrown by the mutation
+ * @returns Nothing
+ */
   function handleError(error: unknown): void {
     const appError = error as unknown as AppError
     if (appError.kind === 'VALIDATION' && appError.fieldErrors) {
@@ -90,6 +99,11 @@ export function CategoryFormDialog({
     }
   }
 
+/**
+ * Submit a category create or update mutation.
+ * @param values - Validated category form values
+ * @returns Nothing
+ */
   function onSubmit(values: FormValues): void {
     if (isEditMode) {
       updateMutation.mutate(
