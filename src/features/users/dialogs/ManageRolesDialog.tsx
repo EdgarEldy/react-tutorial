@@ -1,5 +1,5 @@
 /**
- * ManageRolesDialog -- checkbox list for assigning roles to a user.
+ * ManageRolesDialog: checkbox list for assigning roles to a user.
  *
  * WHY a diff-based save instead of sending the full role set?
  * The backend PATCH /users/{id}/roles accepts only the changes: add (new ids)
@@ -115,7 +115,8 @@ export function ManageRolesDialog({ open, onClose, user }: ManageRolesDialogProp
       {
         onSuccess: () => handleClose(),
         onError: (err) => {
-          const appErr = err as AppError
+          // Cast through unknown: Axios interceptor always throws AppError
+          const appErr = err as unknown as AppError
           setMutationError(appErr.message)
         },
       },
