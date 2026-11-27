@@ -46,14 +46,12 @@ const schema = z.object({
     .string()
     .trim()
     .min(1, 'Product name is required'),
-  unit_price: z.coerce
+  unit_price: z
     .number()
     .positive('Unit price must be greater than 0'),
   description: z.string().trim().optional(),
-  category_id: z.coerce
-    .number({
-      invalid_type_error: 'Category is required',
-    })
+  category_id: z
+    .number()
     .positive('Category is required'),
 })
 
@@ -226,7 +224,11 @@ export function ProductFormDialog({
                       type="number"
                       min="0"
                       step="0.01"
-                      {...field}
+                      value={typeof field.value === 'number' ? field.value : ''}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        field.onChange(value === '' ? 0 : Number(value))
+                      }}
                     />
                   </FormControl>
                   <FormMessage />
