@@ -28,7 +28,7 @@ function ok<T>(data: T): ApiResponse<T> {
   return { success: true, message: 'OK', data, timestamp: new Date().toISOString() }
 }
 
-/** Build a minimal valid JWT (not verified -- just structurally correct). */
+/** Build a minimal valid JWT that is structurally correct but not signature-verified. */
 function makeToken(roles: string[] = []): string {
   const payload = {
     sub: 'alice',
