@@ -154,7 +154,7 @@ describe('ResetPasswordPage -- client-side validation', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 400 Validation -- invalid or expired token
+// 400 Validation: invalid or expired token
 // ---------------------------------------------------------------------------
 
 describe('ResetPasswordPage -- 400 token error', () => {
