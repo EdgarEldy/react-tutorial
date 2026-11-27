@@ -104,17 +104,6 @@ export function ProductFormDialog({
     })
   }, [product, form])
 
-  useEffect(() => {
-    if (!conflict || reloadQuery.data === undefined) return
-    form.reset({
-      product_name: reloadQuery.data.product_name,
-      unit_price: reloadQuery.data.unit_price,
-      description: reloadQuery.data.description,
-      category_id: reloadQuery.data.category_id,
-    })
-    setConflict(false)
-  }, [conflict, reloadQuery.data, form])
-
   /**
    * Reset mutation and form state before closing the controlled dialog.
    * @returns Nothing
@@ -132,7 +121,15 @@ export function ProductFormDialog({
    * @returns Nothing
    */
   async function handleReload(): Promise<void> {
-    await reloadQuery.refetch()
+    const result = await reloadQuery.refetch()
+    if (result.data === undefined) return
+    form.reset({
+      product_name: result.data.product_name,
+      unit_price: result.data.unit_price,
+      description: result.data.description,
+      category_id: result.data.category_id,
+    })
+    setConflict(false)
   }
 
   /**
