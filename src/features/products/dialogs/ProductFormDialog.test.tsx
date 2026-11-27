@@ -199,7 +199,10 @@ describe('ProductFormDialog -- server errors', () => {
     expect(onClose).not.toHaveBeenCalled()
 
     await userEvent.click(screen.getByRole('button', { name: /reload/i }))
-    expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: /product name/i })).toHaveValue('Latest Mouse')
+      expect(screen.getByRole('spinbutton', { name: /unit price/i })).toHaveValue(39.99)
+    })
   })
 
   it('maps 400 fieldErrors onto product fields', async () => {
