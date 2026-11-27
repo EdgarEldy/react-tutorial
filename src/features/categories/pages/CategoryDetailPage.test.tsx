@@ -130,7 +130,10 @@ describe('CategoryDetailPage -- not found state', () => {
     )
     renderDetail('999')
 
-    expect(await screen.findByText(/category not found/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', {
+      name: 'Category not found',
+      level: 1,
+    })).toBeInTheDocument()
   })
 
   it('shows the not-found state for a malformed route id', async () => {
