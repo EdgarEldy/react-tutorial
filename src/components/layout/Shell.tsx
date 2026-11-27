@@ -27,7 +27,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { HasRole } from '@/components/auth/HasRole'
 import { useAuth } from '@/hooks/useAuth'
-import { logout } from '@/features/auth/api/auth.service'
+import { api } from '@/lib/axios'
 import { cn } from '@/lib/utils'
 
 /** Maps the current URL pathname to a toolbar-visible page title. */
@@ -87,14 +87,11 @@ export function Shell(): JSX.Element {
    * session so a failed backend call never leaves the user stuck.
    */
   const handleLogout = (): void => {
-    logout()
-      .catch(() => {
-        // Backend logout failure is non-fatal; local session is cleared below.
-      })
-      .finally(() => {
-        clearToken()
-        navigate('/login', { replace: true })
-      })
+    // Fire-and-forget: auth.service.logout will replace this in feature/auth.
+    api.post('/auth/logout').catch(() => undefined).finally(() => {
+      clearToken()
+      navigate('/login', { replace: true })
+    })
   }
 
   // Avatar initials: first letter of first and last name.
