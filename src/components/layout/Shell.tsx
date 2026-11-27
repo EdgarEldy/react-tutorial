@@ -114,7 +114,7 @@ export function Shell(): JSX.Element {
 
         {/* Brand */}
         <div
-          className="flex items-center gap-2.5 px-5 py-5"
+          className="flex items-center gap-2.5 px-5 pb-4 pt-5"
           style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
         >
           <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] bg-sidebar-primary text-[17px]">
@@ -144,26 +144,18 @@ export function Shell(): JSX.Element {
           </HasRole>
         </nav>
 
-        {/* Footer: sign-out button */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', padding: '12px 10px' }}>
-          {isAuthenticated ? (
+        {/* Footer: sign-out (authenticated only, no sign-in link) */}
+        {isAuthenticated && (
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', padding: '12px 10px' }}>
             <button
               onClick={handleLogout}
-              className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2.5 text-[13.5px] font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
+              className="flex w-full items-center gap-[10px] rounded-[7px] px-[10px] py-[9px] text-[13.5px] font-medium text-red-400 transition-colors hover:bg-red-500/[12%] hover:text-[#fca5a5]"
             >
               <LogOut className="h-[17px] w-[17px] shrink-0 opacity-85" />
               Sign out
             </button>
-          ) : (
-            <Link
-              to="/login"
-              className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2.5 text-[13.5px] font-medium text-sidebar-foreground/60 transition-colors hover:bg-white/10 hover:text-sidebar-foreground"
-            >
-              <LogOut className="h-[17px] w-[17px] shrink-0 opacity-85" />
-              Sign in
-            </Link>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
 
       {/* ================================================================== */}
@@ -194,12 +186,12 @@ export function Shell(): JSX.Element {
               <Bell className="h-4 w-4" />
             </button>
 
-            {/* User area: dropdown when authenticated, sign-in link otherwise */}
-            {isAuthenticated ? (
+            {/* User dropdown: shown only when authenticated, no sign-in button in toolbar */}
+            {isAuthenticated && (
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen((o) => !o)}
-                  className="flex items-center gap-2.5 rounded-[8px] border border-border bg-transparent px-2.5 py-1.5 transition-colors hover:bg-primary/10"
+                  className="flex items-center gap-[9px] rounded-[8px] border border-border bg-transparent pl-[5px] pr-[10px] py-[5px] transition-colors hover:bg-primary/10"
                 >
                   <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">
                     {initials}
@@ -229,7 +221,7 @@ export function Shell(): JSX.Element {
                             : '...'}
                         </div>
                         <div className="text-[12px] text-muted-foreground">
-                          {currentUser?.email ?? ''}
+                          {currentUser?.username ?? ''}
                         </div>
                       </div>
                     </div>
@@ -253,13 +245,6 @@ export function Shell(): JSX.Element {
                   </div>
                 )}
               </div>
-            ) : (
-              <Link
-                to="/login"
-                className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-primary/90"
-              >
-                Sign in
-              </Link>
             )}
           </div>
         </header>
@@ -296,21 +281,22 @@ interface NavItemProps {
  */
 function NavItem({ to, icon, label, end }: NavItemProps): JSX.Element {
   return (
-    <NavLink
-      to={to}
-      end={end}
-      className={({ isActive }) =>
-        cn(
-          'flex items-center gap-2.5 rounded-[7px] px-2.5 py-2.5 text-[13.5px] font-medium transition-colors',
-          isActive
-            ? // Active: filled indigo background matching the mockup sidebar-active colour.
-              'bg-sidebar-primary text-white'
-            : 'text-sidebar-foreground/70 hover:bg-white/10 hover:text-sidebar-foreground',
-        )
-      }
-    >
-      <span className="shrink-0 opacity-85">{icon}</span>
-      {label}
+    <NavLink to={to} end={end}>
+      {({ isActive }) => (
+        <span
+          className={cn(
+            'flex items-center gap-[10px] rounded-[7px] px-[10px] py-[9px] text-[13.5px] font-medium transition-colors',
+            isActive
+              ? // Active: indigo fill matching the mockup --sidebar-active colour.
+                'bg-sidebar-primary text-white'
+              : 'text-sidebar-foreground/70 hover:bg-primary/[18%] hover:text-[#c4b5fd]',
+          )}
+        >
+          {/* Icon opacity drops to 0.85 on inactive items, restored to 1 when active. */}
+          <span className={cn('shrink-0', isActive ? 'opacity-100' : 'opacity-85')}>{icon}</span>
+          {label}
+        </span>
+      )}
     </NavLink>
   )
 }
@@ -327,7 +313,7 @@ function NavItem({ to, icon, label, end }: NavItemProps): JSX.Element {
 function SectionTitle({ label }: { label: string }): JSX.Element {
   return (
     <p
-      className="px-2.5 pb-1 pt-3 text-[10px] font-bold uppercase tracking-widest"
+      className="px-[10px] pb-[4px] pt-[10px] text-[10px] font-bold uppercase tracking-[.08em]"
       style={{ color: 'rgba(165,180,252,0.45)' }}
     >
       {label}
