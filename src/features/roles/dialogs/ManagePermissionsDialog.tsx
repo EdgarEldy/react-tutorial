@@ -1,5 +1,5 @@
 /**
- * ManagePermissionsDialog -- checkbox list for assigning permissions to a role.
+ * ManagePermissionsDialog: checkbox list for assigning permissions to a role.
  *
  * WHY a diff-based save identical to ManageRolesDialog?
  * The backend PATCH /roles/{roleId}/permissions accepts the same add/remove
@@ -129,14 +129,16 @@ export function ManagePermissionsDialog({
       {
         onSuccess: () => handleClose(),
         onError: (err) => {
-          const appErr = err as AppError
+          // Cast through unknown: Axios interceptor always throws AppError
+          const appErr = err as unknown as AppError
           setMutationError(appErr.message)
         },
       },
     )
   }
 
-  const grouped = allPermissions ? groupByResource(allPermissions) : new Map()
+  // Explicit type on empty fallback so perm iteration below is correctly typed
+  const grouped = allPermissions ? groupByResource(allPermissions) : new Map<string, PermissionResponse[]>()
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) handleClose() }}>
