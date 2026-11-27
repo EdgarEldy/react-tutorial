@@ -92,7 +92,7 @@ describe('useCreateRole()', () => {
     const { result } = renderHook(() => useCreateRole(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ role_name: 'ADMIN' }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('CONFLICT')
+    expect((result.current.error as unknown as AppError).kind).toBe('CONFLICT')
   })
 })
 
@@ -124,7 +124,7 @@ describe('useUpdateRole()', () => {
     const { result } = renderHook(() => useUpdateRole(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ id: 1, body: { role_name: 'SYSTEM' } }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('BUSINESS_RULE')
+    expect((result.current.error as unknown as AppError).kind).toBe('BUSINESS_RULE')
   })
 })
 
@@ -154,8 +154,8 @@ describe('useDeleteRole()', () => {
     const { result } = renderHook(() => useDeleteRole(), { wrapper: createWrapper() })
     act(() => { result.current.mutate(1) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('BUSINESS_RULE')
-    expect((result.current.error as AppError).message).toBe('Role is assigned to users')
+    expect((result.current.error as unknown as AppError).kind).toBe('BUSINESS_RULE')
+    expect((result.current.error as unknown as AppError).message).toBe('Role is assigned to users')
   })
 })
 
@@ -192,6 +192,6 @@ describe('useUpdateRolePermissions()', () => {
     const { result } = renderHook(() => useUpdateRolePermissions(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ roleId: 1, body: {} }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('VALIDATION')
+    expect((result.current.error as unknown as AppError).kind).toBe('VALIDATION')
   })
 })
