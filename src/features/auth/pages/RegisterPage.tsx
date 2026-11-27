@@ -60,10 +60,8 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>
 
 /**
- * Full-page registration form.
- *
- * Maps server fieldErrors onto form fields via form.setError() so the user
- * sees validation messages next to the offending field, not just a toast.
+ * Full-page registration form; maps server fieldErrors onto fields via
+ * form.setError() so validation messages appear next to the offending field.
  *
  * @returns Registration form page (no Shell layout)
  */
