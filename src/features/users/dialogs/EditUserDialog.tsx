@@ -1,5 +1,5 @@
 /**
- * EditUserDialog -- dialog for updating a user's username and/or email.
+ * EditUserDialog: dialog for updating a user's username and/or email.
  *
  * WHY a separate dialog component instead of inline form?
  * The UsersPage table has many rows; embedding a form in every row is wasteful.
@@ -95,7 +95,8 @@ export function EditUserDialog({ open, onClose, user }: EditUserDialogProps): JS
       {
         onSuccess: () => handleClose(),
         onError: (err) => {
-          const appErr = err as AppError
+          // Cast through unknown: the Axios interceptor always throws AppError
+          const appErr = err as unknown as AppError
           if (appErr.kind === 'VALIDATION' && appErr.fieldErrors) {
             // Map each backend field error onto the matching form field
             Object.entries(appErr.fieldErrors).forEach(([field, message]) => {
