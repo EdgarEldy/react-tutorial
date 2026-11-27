@@ -39,10 +39,8 @@ const forgotSchema = z.object({
 type ForgotFormValues = z.infer<typeof forgotSchema>
 
 /**
- * Full-page forgot-password form.
- *
- * Always shows the same neutral message after submission to prevent user
- * enumeration (whether the email exists or not).
+ * Full-page forgot-password form; always shows the same neutral message after
+ * submission to prevent user enumeration (whether the email exists or not).
  *
  * @returns Forgot password form page (no Shell layout)
  */
