@@ -1,5 +1,5 @@
 /**
- * RolesPage -- paginated table of roles with create/edit/delete and
+ * RolesPage: paginated table of roles with create/edit/delete and
  * permission-assignment actions.
  *
  * WHY show a 422 error inline in the row instead of a toast?
@@ -53,7 +53,8 @@ export function RolesPage(): JSX.Element {
         toast.success('Role deleted.')
       },
       onError: (err) => {
-        const appErr = err as AppError
+        // Cast through unknown: Axios interceptor always throws AppError
+        const appErr = err as unknown as AppError
         setDeleteTarget(null)
         setRowError({ id: deleteTarget.id, message: appErr.message })
       },
