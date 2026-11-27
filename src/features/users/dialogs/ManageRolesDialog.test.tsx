@@ -83,7 +83,7 @@ interface RenderOptions {
 }
 
 function renderDialog(opts: RenderOptions = {}): { onClose: ReturnType<typeof vi.fn> } {
-  const onClose = opts.onClose ?? vi.fn()
+  const onClose = vi.fn(opts.onClose)
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
