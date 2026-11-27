@@ -18,13 +18,10 @@ import { cn } from '@/lib/utils'
 type PasswordInputProps = Omit<InputProps, 'type'>
 
 /**
- * Password field with an inline Eye/EyeOff toggle button.
+ * Password field with an inline Eye/EyeOff toggle; visibility is managed
+ * internally so callers need no extra useState. Forwards ref for React Hook Form.
  *
- * The visibility state is managed internally so callers (pages, dialogs) do
- * not need any extra useState. It forwards the ref so React Hook Form can
- * register the underlying input element.
- *
- * @param props - All Input props except `type`; pass `className` for width overrides
+ * @param props - All Input props except `type`
  * @returns Password input with show/hide toggle button
  */
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
