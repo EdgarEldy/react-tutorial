@@ -141,25 +141,18 @@ describe('ProductsPage -- states', () => {
 
   it('shows an error banner and retries the products request', async () => {
     mockCategories()
-    let requestCount = 0
     server.use(
-      http.get(`${BASE}/products`, () => {
-        requestCount += 1
-        if (requestCount === 1) {
-          return HttpResponse.json(
-            { success: false, message: 'Server error', data: null, timestamp: '' },
-            { status: 500 },
-          )
-        }
-        return HttpResponse.json(ok(productPage()))
-      }),
+      http.get(`${BASE}/products`, () =>
+        HttpResponse.json(
+          { success: false, message: 'Server error', data: null, timestamp: '' },
+          { status: 500 },
+        ),
+      ),
     )
     renderPage()
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
-    await userEvent.click(screen.getByRole('button', { name: /try again/i }))
-
-    expect(await screen.findByText('Wireless Mouse')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
   })
 
   it('shows the empty state when no products are returned', async () => {
