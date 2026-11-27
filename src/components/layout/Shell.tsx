@@ -1,64 +1,55 @@
 /**
- * Shell layout component.
+ * Shell layout: dark indigo sidebar + white toolbar + scrollable content area.
  *
- * WHY a Shell component?
- * The Shell is the persistent outer frame: a dark sidebar with navigation
- * links and a sticky top toolbar with the user menu. Every authenticated and
- * public route that uses the Shell (all routes except the auth pages) renders
- * its content inside <Outlet /> here.
+ * WHY a Shell component? The Shell is the persistent outer frame for all
+ * non-auth pages. The sidebar and toolbar are shared across every route;
+ * only the <Outlet /> (content area) changes on navigation.
  *
- * The Shell uses CSS variables from index.css (--sidebar-background, etc.)
- * so the colour scheme updates automatically when the dark class is toggled.
- *
- * Layout structure:
- *   <div class="flex h-screen">
- *     <aside class="sidebar">
- *       Logo, nav links, theme toggle
- *     </aside>
- *     <div class="main-area flex-1 flex flex-col">
- *       <header class="sticky toolbar">
- *         Page title, user menu
- *       </header>
- *       <main class="scroll area">
- *         <Outlet />  <- route content goes here
- *       </main>
- *     </div>
- *   </div>
+ * @returns {JSX.Element} Full-height shell wrapping the matched child route
  */
 
 import {
+  Bell,
+  ChevronDown,
   LayoutDashboard,
-  LogIn,
+  Lock,
   LogOut,
   Moon,
   Package,
+  Shield,
   ShoppingCart,
   Sun,
   Tag,
   UserRound,
   Users,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { HasRole } from '@/components/auth/HasRole'
-import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
-import { logout } from '@/features/auth/api/auth.service'
+import { api } from '@/lib/axios'
 import { cn } from '@/lib/utils'
 
-/**
- * Shell layout: dark sidebar + sticky toolbar + scrollable content area.
- * Used as the layout route element for all non-auth pages via router.tsx.
- *
- * @returns {JSX.Element} Full-height shell with sidebar and outlet
- */
-export function Shell(): JSX.Element {
-  const { isAuthenticated, currentUser, clearToken } = useAuth()
-  const navigate = useNavigate()
+/** Maps the current URL pathname to a toolbar-visible page title. */
+function getPageTitle(pathname: string): string {
+  if (pathname === '/') return 'Dashboard'
+  if (pathname.startsWith('/categories')) return 'Categories'
+  if (pathname.startsWith('/products')) return 'Products'
+  if (pathname.startsWith('/customers')) return 'Customers'
+  if (pathname.startsWith('/orders')) return 'Orders'
+  if (pathname.startsWith('/users')) return 'Users'
+  if (pathname.startsWith('/roles')) return 'Roles'
+  if (pathname.startsWith('/permissions')) return 'Permissions'
+  if (pathname.startsWith('/profile')) return 'Profile'
+  return 'ShopAdmin'
+}
 
-  // Dark mode state: persisted in localStorage so the preference survives a
-  // page refresh. The 'dark' class on <html> activates the .dark CSS variables
-  // defined in index.css.
+export function Shell(): JSX.Element {
+  const { isAuthenticated, currentUser, roles, clearToken } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  // Dark mode: persisted in localStorage so the preference survives a page refresh.
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem('theme') === 'dark'
@@ -67,144 +58,200 @@ export function Shell(): JSX.Element {
     }
   })
 
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    // Add or remove the 'dark' class on <html> based on the state.
+    // The 'dark' class on <html> activates the .dark CSS variables in index.css.
     document.documentElement.classList.toggle('dark', isDark)
     try {
       localStorage.setItem('theme', isDark ? 'dark' : 'light')
     } catch {
-      // localStorage may be unavailable in some privacy contexts; ignore.
+      // localStorage unavailable in some privacy contexts
     }
   }, [isDark])
 
+  // Close the user dropdown when a click lands outside the trigger and panel.
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent): void {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
   /**
-   * POST /auth/logout to blacklist the JWT, then always clear the local session
-   * even on failure to prevent a stuck-logout state.
+   * POST /auth/logout to blacklist the JWT, then always clear the local
+   * session so a failed backend call never leaves the user stuck.
    */
   const handleLogout = (): void => {
-    // Fire-and-forget: promise not awaited so clearToken always runs via .finally().
-    logout()
-      .catch(() => {
-        // Backend logout failure is non-fatal; local session is cleared below.
-      })
-      .finally(() => {
-        clearToken()
-        navigate('/login', { replace: true })
-      })
+    // Fire-and-forget: auth.service.logout will replace this in feature/auth.
+    api.post('/auth/logout').catch(() => undefined).finally(() => {
+      clearToken()
+      navigate('/login', { replace: true })
+    })
   }
+
+  // Avatar initials: first letter of first and last name.
+  const initials: string = currentUser
+    ? `${currentUser.first_name.charAt(0)}${currentUser.last_name.charAt(0)}`.toUpperCase()
+    : '?'
+
+  // Primary role label shown under the user's name in the toolbar dropdown.
+  const primaryRole: string = roles[0] ?? ''
+
+  const pageTitle = getPageTitle(location.pathname)
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      {/* ------------------------------------------------------------------ */}
+
+      {/* ================================================================== */}
       {/* Sidebar                                                              */}
-      {/* ------------------------------------------------------------------ */}
-      <aside
-        className="flex h-full w-60 flex-shrink-0 flex-col"
-        style={{ background: 'hsl(var(--sidebar-background))' }}
-      >
-        {/* Logo */}
-        <div className="flex h-14 items-center border-b px-4"
-          style={{ borderColor: 'hsl(var(--sidebar-border))' }}>
-          <Link
-            to="/"
-            className="flex items-center gap-2 font-semibold text-white"
-          >
-            <LayoutDashboard className="h-5 w-5" />
-            <span>React Tutorial</span>
-          </Link>
+      {/* ================================================================== */}
+      <aside className="flex h-full w-[248px] shrink-0 flex-col bg-sidebar-background">
+
+        {/* Brand */}
+        <div
+          className="flex items-center gap-2.5 px-5 pb-4 pt-5"
+          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
+        >
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] bg-sidebar-primary text-[17px]">
+            🛒
+          </div>
+          <div>
+            <div className="text-[15px] font-bold leading-tight text-white">ShopAdmin</div>
+            <div className="text-[11px] text-sidebar-foreground">React Tutorial</div>
+          </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-2">
-          <ul className="space-y-1">
-            <NavItem to="/categories" icon={<Tag className="h-4 w-4" />} label="Categories" />
-            <NavItem to="/products" icon={<Package className="h-4 w-4" />} label="Products" />
+        <nav className="flex flex-1 flex-col gap-px overflow-y-auto px-2.5 py-3">
+          <SectionTitle label="Main" />
+          <NavItem to="/" end icon={<LayoutDashboard className="h-[17px] w-[17px]" />} label="Dashboard" />
+          <NavItem to="/categories" icon={<Tag className="h-[17px] w-[17px]" />} label="Categories" />
+          <NavItem to="/products" icon={<Package className="h-[17px] w-[17px]" />} label="Products" />
+          <NavItem to="/customers" icon={<Users className="h-[17px] w-[17px]" />} label="Customers" />
+          <NavItem to="/orders" icon={<ShoppingCart className="h-[17px] w-[17px]" />} label="Orders" />
 
-            {isAuthenticated && (
-              <>
-                <NavItem
-                  to="/customers"
-                  icon={<Users className="h-4 w-4" />}
-                  label="Customers"
-                />
-                <NavItem
-                  to="/orders"
-                  icon={<ShoppingCart className="h-4 w-4" />}
-                  label="Orders"
-                />
-              </>
-            )}
-
-            {/* Administration section: visible to ADMIN only */}
-            <HasRole role="ADMIN">
-              <li className="mt-4 mb-1 px-2 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: 'hsl(var(--sidebar-foreground) / 0.5)' }}>
-                Administration
-              </li>
-              <NavItem to="/users" icon={<UserRound className="h-4 w-4" />} label="Users" />
-              <NavItem to="/roles" icon={<Tag className="h-4 w-4" />} label="Roles" />
-              <NavItem to="/permissions" icon={<Tag className="h-4 w-4" />} label="Permissions" />
-            </HasRole>
-          </ul>
+          {/* Administration: visible only to users with the ADMIN role */}
+          <HasRole role="ADMIN">
+            <SectionTitle label="Admin" />
+            <NavItem to="/users" icon={<UserRound className="h-[17px] w-[17px]" />} label="Users" />
+            <NavItem to="/roles" icon={<Shield className="h-[17px] w-[17px]" />} label="Roles" />
+            <NavItem to="/permissions" icon={<Lock className="h-[17px] w-[17px]" />} label="Permissions" />
+          </HasRole>
         </nav>
 
-        {/* Theme toggle at the bottom of the sidebar */}
-        <div className="border-t p-3" style={{ borderColor: 'hsl(var(--sidebar-border))' }}>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start text-white/70 hover:text-white hover:bg-white/10"
-            onClick={() => setIsDark((d) => !d)}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span className="ml-2">{isDark ? 'Light mode' : 'Dark mode'}</span>
-          </Button>
-        </div>
+        {/* Footer: sign-out (authenticated only, no sign-in link) */}
+        {isAuthenticated && (
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', padding: '12px 10px' }}>
+            <button
+              onClick={handleLogout}
+              className="flex w-full items-center gap-[10px] rounded-[7px] px-[10px] py-[9px] text-[13.5px] font-medium text-red-400 transition-colors hover:bg-red-500/[12%] hover:text-[#fca5a5]"
+            >
+              <LogOut className="h-[17px] w-[17px] shrink-0 opacity-85" />
+              Sign out
+            </button>
+          </div>
+        )}
       </aside>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Main area: toolbar + content                                         */}
-      {/* ------------------------------------------------------------------ */}
+      {/* ================================================================== */}
+      {/* Main area: toolbar + scrollable content                             */}
+      {/* ================================================================== */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Sticky top toolbar */}
-        <header className="flex h-14 flex-shrink-0 items-center justify-between border-b bg-background px-6">
-          <div className="text-sm text-muted-foreground">
-            {/* Page-specific breadcrumb can be injected here in future branches */}
-          </div>
 
-          <div className="flex items-center gap-3">
-            {isAuthenticated ? (
-              <>
-                {/* Show first name or username from the loaded profile */}
-                <span className="text-sm text-muted-foreground">
-                  {currentUser
-                    ? `${currentUser.first_name} ${currentUser.last_name}`
-                    : 'Loading...'}
-                </span>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/profile">Profile</Link>
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleLogout}>
-                  <LogOut className="h-4 w-4" />
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <Button asChild variant="default" size="sm">
-                <Link to="/login">
-                  <LogIn className="h-4 w-4" />
-                  Login
-                </Link>
-              </Button>
+        {/* Sticky toolbar */}
+        <header className="flex h-16 shrink-0 items-center gap-4 border-b bg-card px-6">
+          <span className="flex-1 text-base font-bold">{pageTitle}</span>
+
+          <div className="flex items-center gap-2.5">
+
+            {/* Theme toggle */}
+            <button
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border bg-card text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            {/* Notifications (cosmetic placeholder, no feature yet) */}
+            <button
+              aria-label="Notifications"
+              className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border bg-card text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+            >
+              <Bell className="h-4 w-4" />
+            </button>
+
+            {/* User dropdown: shown only when authenticated, no sign-in button in toolbar */}
+            {isAuthenticated && (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setUserMenuOpen((o) => !o)}
+                  className="flex items-center gap-[9px] rounded-[8px] border border-border bg-transparent pl-[5px] pr-[10px] py-[5px] transition-colors hover:bg-primary/10"
+                >
+                  <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">
+                    {initials}
+                  </div>
+                  <div className="text-left leading-tight">
+                    <span className="block text-[13px] font-semibold">
+                      {currentUser
+                        ? `${currentUser.first_name} ${currentUser.last_name}`
+                        : 'Loading...'}
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground">{primaryRole}</span>
+                  </div>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                </button>
+
+                {/* Dropdown panel */}
+                {userMenuOpen && (
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[220px] overflow-hidden rounded-[12px] border border-border bg-card shadow-lg">
+                    <div className="flex items-center gap-3 px-3.5 py-3.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-[17px] font-bold text-white">
+                        {initials}
+                      </div>
+                      <div>
+                        <div className="text-[13.5px] font-bold">
+                          {currentUser
+                            ? `${currentUser.first_name} ${currentUser.last_name}`
+                            : '...'}
+                        </div>
+                        <div className="text-[12px] text-muted-foreground">
+                          {currentUser?.username ?? ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <Link
+                      to="/profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-primary/10 hover:text-primary"
+                    >
+                      <UserRound className="h-[15px] w-[15px]" />
+                      View profile
+                    </Link>
+                    <div className="h-px bg-border" />
+                    <button
+                      onClick={() => { setUserMenuOpen(false); handleLogout() }}
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-[13.5px] font-medium text-red-500 transition-colors hover:bg-red-500/8 hover:text-red-600"
+                    >
+                      <LogOut className="h-[15px] w-[15px]" />
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </header>
 
-        {/* Scrollable main content area: route content renders here */}
+        {/* Scrollable content area: the matched route renders here */}
         <main className="flex-1 overflow-y-auto p-6">
-          {/* <Outlet /> renders the matched child route element.
-              This is what React Router replaces with the actual page content. */}
+          {/* <Outlet /> is React Router's placeholder for the matched child route. */}
           <Outlet />
         </main>
       </div>
@@ -213,42 +260,63 @@ export function Shell(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// NavItem: a styled navigation link with active state
+// Private sub-components
 // ---------------------------------------------------------------------------
 
 interface NavItemProps {
   to: string
   icon: React.ReactNode
   label: string
+  end?: boolean
 }
 
 /**
- * A single sidebar navigation link.
+ * Sidebar navigation link with active-state highlight.
  *
- * Uses NavLink from React Router which adds the `active` class automatically
- * when the current URL matches the `to` prop. We use that to highlight the
- * active route.
+ * WHY NavLink? React Router's NavLink automatically provides an `isActive`
+ * boolean so the indigo highlight applies without manual path comparisons.
+ *
+ * @param props - `to` route, `icon` element, `label` string, optional `end`
+ * @returns {JSX.Element} Styled anchor element
  */
-function NavItem({ to, icon, label }: NavItemProps): JSX.Element {
+function NavItem({ to, icon, label, end }: NavItemProps): JSX.Element {
   return (
-    <li>
-      <NavLink
-        to={to}
-        className={({ isActive }) =>
-          cn(
-            // Base styles for all nav links
-            'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+    <NavLink to={to} end={end}>
+      {({ isActive }) => (
+        <span
+          className={cn(
+            'flex items-center gap-[10px] rounded-[7px] px-[10px] py-[9px] text-[13.5px] font-medium transition-colors',
             isActive
-              ? // Active route: highlighted background and primary text
-                'bg-sidebar-primary/20 text-sidebar-primary-foreground font-medium'
-              : // Inactive: subtle text that brightens on hover
-                'text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-white/10',
-          )
-        }
-      >
-        {icon}
-        {label}
-      </NavLink>
-    </li>
+              ? // Active: indigo fill matching the mockup --sidebar-active colour.
+                'bg-sidebar-primary text-white'
+              : 'text-sidebar-foreground/70 hover:bg-primary/[18%] hover:text-[#c4b5fd]',
+          )}
+        >
+          {/* Icon opacity drops to 0.85 on inactive items, restored to 1 when active. */}
+          <span className={cn('shrink-0', isActive ? 'opacity-100' : 'opacity-85')}>{icon}</span>
+          {label}
+        </span>
+      )}
+    </NavLink>
+  )
+}
+
+/**
+ * Sidebar section header label.
+ *
+ * WHY a separate component? Keeps section-title rendering identical in both
+ * the Main and Admin sections without duplicating the className string.
+ *
+ * @param props - `label` text to display
+ * @returns {JSX.Element} Styled uppercase section header
+ */
+function SectionTitle({ label }: { label: string }): JSX.Element {
+  return (
+    <p
+      className="px-[10px] pb-[4px] pt-[10px] text-[10px] font-bold uppercase tracking-[.08em]"
+      style={{ color: 'rgba(165,180,252,0.45)' }}
+    >
+      {label}
+    </p>
   )
 }
