@@ -129,7 +129,7 @@ describe('ActivateAccountPage -- client-side validation', () => {
   it('shows an error when activation code is not exactly 6 digits', async () => {
     renderActivate()
     await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com')
-    // Only 5 digits -- Zod requires exactly 6
+    // Only 5 digits; Zod requires exactly 6
     await userEvent.type(screen.getByLabelText('Activation code'), '12345')
     await userEvent.click(screen.getByRole('button', { name: /activate account/i }))
     await waitFor(() => {
@@ -140,7 +140,7 @@ describe('ActivateAccountPage -- client-side validation', () => {
   it('shows an error when activation code contains non-digit characters', async () => {
     renderActivate()
     await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com')
-    // Contains letters -- Zod requires /^\d+$/
+    // Contains letters; Zod requires /^\d+$/
     await userEvent.type(screen.getByLabelText('Activation code'), '12345a')
     await userEvent.click(screen.getByRole('button', { name: /activate account/i }))
     await waitFor(() => {
@@ -150,7 +150,7 @@ describe('ActivateAccountPage -- client-side validation', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 400 -- invalid or expired activation code
+// 400: invalid or expired activation code
 // ---------------------------------------------------------------------------
 
 describe('ActivateAccountPage -- 400 inline error', () => {
@@ -195,7 +195,7 @@ describe('ActivateAccountPage -- 400 inline error', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Success -- navigate to /login
+// Success: navigate to /login
 // ---------------------------------------------------------------------------
 
 describe('ActivateAccountPage -- success', () => {
