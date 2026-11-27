@@ -62,11 +62,8 @@ const editProfileSchema = z.object({
 type EditProfileFormValues = z.infer<typeof editProfileSchema>
 
 /**
- * Authenticated user profile page.
- *
- * Reads auth state from Zustand directly (not via useQuery) because the data
- * is already in the store from login/session-restore. The edit dialog uses
- * useMutation for the PUT /users/{id} call.
+ * Authenticated user profile page; reads auth state from Zustand directly
+ * (data is already there from login/session-restore, no extra fetch needed).
  *
  * @returns Profile page (inside Shell layout via ProtectedRoute)
  */
