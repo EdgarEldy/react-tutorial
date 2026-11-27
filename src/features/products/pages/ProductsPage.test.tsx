@@ -263,7 +263,9 @@ describe('ProductsPage -- administrator mutations', () => {
     expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /reload/i }))
-    expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: /product name/i })).toHaveValue('Latest Mouse')
+    })
   })
 
   it('shows deletion errors without removing the product row', async () => {
