@@ -174,6 +174,8 @@ export const router = createBrowserRouter([
   // ---------------------------------------------------------------------------
   {
     element: <Shell />,
+    // errorElement catches any unhandled render/loader error inside the Shell tree.
+    errorElement: <NotFound />,
     children: [
       // Public (no auth required)
       { path: '/', element: <CategoriesPage /> },
