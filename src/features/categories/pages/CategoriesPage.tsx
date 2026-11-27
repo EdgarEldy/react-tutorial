@@ -7,7 +7,7 @@
  * shared toast rather than changing the table structure or removing a row.
  */
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { HasRole } from '@/components/auth/HasRole'
@@ -41,7 +41,6 @@ export function CategoriesPage(): JSX.Element {
   const { data, isLoading, isError, error, refetch } = useCategories(params)
   const [formCategory, setFormCategory] = useState<CategoryResponse | null | undefined>(undefined)
   const [deleteTarget, setDeleteTarget] = useState<CategoryResponse | null>(null)
-  const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null)
   const deleteMutation = useDeleteCategory()
   const isFormOpen = formCategory !== undefined
 
@@ -55,16 +54,11 @@ export function CategoriesPage(): JSX.Element {
     deleteMutation.mutate(target.id, {
       onSuccess: () => {
         setDeleteTarget(null)
-        setRowError(null)
         toast.success('Category deleted.')
       },
       onError: (err) => {
         const appError = err as unknown as AppError
         setDeleteTarget(null)
-        if (appError.kind === 'BUSINESS_RULE') {
-          setRowError({ id: target.id, message: appError.message })
-          return
-        }
         toast.error(appError.message)
       },
     })
@@ -120,11 +114,9 @@ export function CategoriesPage(): JSX.Element {
               </thead>
               <tbody className="divide-y">
                 {categories.map((category) => {
-                  const thisRowError =
-                    rowError?.id === category.id ? rowError.message : null
                   return (
-                    <>
-                      <tr key={category.id} className="hover:bg-muted/30">
+                    <Fragment key={category.id}>
+                      <tr className="hover:bg-muted/30">
                         <td className="px-4 py-3 font-medium">
                           <Link
                             to={`/categories/${category.id}`}
@@ -159,7 +151,6 @@ export function CategoriesPage(): JSX.Element {
                                 <DropdownMenuItem
                                   className="text-destructive focus:text-destructive"
                                   onClick={() => {
-                                    setRowError(null)
                                     setDeleteTarget(category)
                                   }}
                                 >
@@ -171,16 +162,7 @@ export function CategoriesPage(): JSX.Element {
                           </td>
                         </HasRole>
                       </tr>
-                      {thisRowError && (
-                        <tr key={`${category.id}-error`}>
-                          <HasRole role="ADMIN">
-                            <td colSpan={4} className="px-4 pb-3 text-sm text-destructive">
-                              {thisRowError}
-                            </td>
-                          </HasRole>
-                        </tr>
-                      )}
-                    </>
+                    </Fragment>
                   )
                 })}
               </tbody>
