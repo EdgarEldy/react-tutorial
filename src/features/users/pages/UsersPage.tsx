@@ -12,12 +12,20 @@
  */
 
 import { useState } from 'react'
+import { MoreHorizontal, Pencil, Shield, Lock, Unlock, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/hooks/useAuth'
 import { usePagination } from '@/hooks/usePagination'
 import { useUsers } from '../api/useUsers'
@@ -146,41 +154,45 @@ export function UsersPage(): JSX.Element {
                             {user.account_locked ? 'Locked' : user.enabled ? 'Active' : 'Disabled'}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setEditUser(user)}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setRolesUser(user)}
-                            >
-                              Roles
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              // Disable lock/unlock on own row to prevent self-lockout
-                              disabled={isSelf}
-                              onClick={() => handleLockToggle(user)}
-                            >
-                              {user.account_locked ? 'Unlock' : 'Lock'}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              // Disable delete on own row
-                              disabled={isSelf}
-                              onClick={() => setDeleteTarget(user)}
-                            >
-                              Delete
-                            </Button>
-                          </div>
+                        <td className="px-4 py-3 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Open menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => setEditUser(user)}>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setRolesUser(user)}>
+                                <Shield className="mr-2 h-4 w-4" />
+                                Manage roles
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                // Disable lock/unlock on own row to prevent self-lockout
+                                disabled={isSelf}
+                                onClick={() => handleLockToggle(user)}
+                              >
+                                {user.account_locked
+                                  ? <><Unlock className="mr-2 h-4 w-4" />Unlock</>
+                                  : <><Lock className="mr-2 h-4 w-4" />Lock</>
+                                }
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                // Disable delete on own row
+                                disabled={isSelf}
+                                className="text-destructive focus:text-destructive"
+                                onClick={() => setDeleteTarget(user)}
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </td>
                       </tr>
                       {thisRowError && (
