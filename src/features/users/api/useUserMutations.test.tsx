@@ -106,7 +106,7 @@ describe('useUpdateUser()', () => {
     const { result } = renderHook(() => useUpdateUser(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ id: 1, body: { email: 'taken@example.com' } }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('BUSINESS_RULE')
+    expect((result.current.error as unknown as AppError).kind).toBe('BUSINESS_RULE')
   })
 })
 
@@ -136,7 +136,7 @@ describe('useDeleteUser()', () => {
     const { result } = renderHook(() => useDeleteUser(), { wrapper: createWrapper() })
     act(() => { result.current.mutate(999) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('NOT_FOUND')
+    expect((result.current.error as unknown as AppError).kind).toBe('NOT_FOUND')
   })
 })
 
@@ -173,8 +173,8 @@ describe('useLockUser()', () => {
     const { result } = renderHook(() => useLockUser(), { wrapper: createWrapper() })
     act(() => { result.current.mutate(1) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('BUSINESS_RULE')
-    expect((result.current.error as AppError).message).toBe('Cannot lock your own account')
+    expect((result.current.error as unknown as AppError).kind).toBe('BUSINESS_RULE')
+    expect((result.current.error as unknown as AppError).message).toBe('Cannot lock your own account')
   })
 })
 
@@ -228,6 +228,6 @@ describe('useUpdateUserRoles()', () => {
     const { result } = renderHook(() => useUpdateUserRoles(), { wrapper: createWrapper() })
     act(() => { result.current.mutate({ id: 1, body: {} }) })
     await waitFor(() => expect(result.current.isError).toBe(true))
-    expect((result.current.error as AppError).kind).toBe('VALIDATION')
+    expect((result.current.error as unknown as AppError).kind).toBe('VALIDATION')
   })
 })
