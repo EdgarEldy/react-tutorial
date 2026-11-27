@@ -115,7 +115,7 @@ describe('LoginPage -- rendering', () => {
   it('renders the email and password fields', () => {
     renderLogin()
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument()
   })
 
   it('renders the sign in button', () => {
@@ -182,7 +182,7 @@ describe('LoginPage -- 401 inline error (no redirect)', () => {
     )
     renderLogin()
     await userEvent.type(screen.getByLabelText(/email/i), 'alice@example.com')
-    await userEvent.type(screen.getByLabelText(/password/i), 'wrongpassword')
+    await userEvent.type(screen.getByLabelText(/^password$/i), 'wrongpassword')
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
 
     await waitFor(() => {
@@ -201,7 +201,7 @@ describe('LoginPage -- 401 inline error (no redirect)', () => {
     )
     renderLogin()
     await userEvent.type(screen.getByLabelText(/email/i), 'alice@example.com')
-    await userEvent.type(screen.getByLabelText(/password/i), 'password')
+    await userEvent.type(screen.getByLabelText(/^password$/i), 'password')
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
 
     await waitFor(() => {
@@ -223,7 +223,7 @@ describe('LoginPage -- return URL navigation', () => {
     )
     renderLogin('/login')
     await userEvent.type(screen.getByLabelText(/email/i), 'alice@example.com')
-    await userEvent.type(screen.getByLabelText(/password/i), 'password123')
+    await userEvent.type(screen.getByLabelText(/^password$/i), 'password123')
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
 
     await waitFor(() => {
@@ -238,7 +238,7 @@ describe('LoginPage -- return URL navigation', () => {
     )
     renderLogin('/login?returnUrl=%2Fcustomers')
     await userEvent.type(screen.getByLabelText(/email/i), 'alice@example.com')
-    await userEvent.type(screen.getByLabelText(/password/i), 'password123')
+    await userEvent.type(screen.getByLabelText(/^password$/i), 'password123')
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
 
     await waitFor(() => {
@@ -263,7 +263,7 @@ describe('LoginPage -- submit button', () => {
     )
     renderLogin()
     await userEvent.type(screen.getByLabelText(/email/i), 'alice@example.com')
-    await userEvent.type(screen.getByLabelText(/password/i), 'password123')
+    await userEvent.type(screen.getByLabelText(/^password$/i), 'password123')
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
 
     // Button should be disabled immediately after click
