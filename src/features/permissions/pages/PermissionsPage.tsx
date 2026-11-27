@@ -1,5 +1,5 @@
 /**
- * PermissionsPage -- paginated table of permissions with create and delete actions.
+ * PermissionsPage: paginated table of permissions with create and delete actions.
  *
  * WHY no edit action?
  * The API contract defines no PUT for permissions. A permission's identity is
@@ -50,7 +50,8 @@ export function PermissionsPage(): JSX.Element {
         toast.success('Permission deleted.')
       },
       onError: (err) => {
-        const appErr = err as AppError
+        // Cast through unknown: Axios interceptor always throws AppError
+        const appErr = err as unknown as AppError
         setDeleteTarget(null)
         setRowError({ id: deleteTarget.id, message: appErr.message })
       },
