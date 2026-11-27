@@ -135,7 +135,7 @@ describe('HasPermission', () => {
         <button>Delete user</button>
       </HasPermission>,
     )
-    // The component renders an empty React fragment -- the container has no buttons
+    // The component renders an empty React fragment; the container has no buttons
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     // The fragment itself is empty (null fallback)
     expect(container.textContent).toBe('')
