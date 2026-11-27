@@ -80,8 +80,8 @@ export function ProductFormDialog({
   const createMutation = useCreateProduct()
   const updateMutation = useUpdateProduct()
   const categoryQuery = useAllCategories()
-  const reloadQuery = useProduct(product?.id)
   const [conflict, setConflict] = useState(false)
+  const reloadQuery = useProduct(conflict ? product?.id : undefined)
   const isEditMode = product !== null
   const isPending = createMutation.isPending || updateMutation.isPending
 
