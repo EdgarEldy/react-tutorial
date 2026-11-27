@@ -4,7 +4,7 @@
  * WHY these tests?
  * ResetPasswordPage handles POST /auth/reset-password?token=... for the
  * password-reset email flow. The one-time token is extracted from the URL
- * query string -- not from a form field -- so we can test the no-token guard
+ * query string (not from a form field) so we can test the no-token guard
  * without touching any form input. We verify:
  * - Rendering: form fields (new_password, confirm_password) and submit button
  *   are present when a valid token is in the URL.
