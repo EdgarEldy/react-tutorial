@@ -49,10 +49,8 @@ const resetSchema = z
 type ResetFormValues = z.infer<typeof resetSchema>
 
 /**
- * Full-page password-reset form.
- *
- * Reads the reset token from the URL query string and passes it as a
- * query parameter to the backend service (not in the request body).
+ * Full-page password-reset form; reads the one-time token from the URL
+ * query string and passes it to the backend as a query parameter.
  *
  * @returns Reset password form page (no Shell layout)
  */
