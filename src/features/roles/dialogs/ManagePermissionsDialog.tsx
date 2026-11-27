@@ -6,13 +6,19 @@
  * pattern as PATCH /users/{id}/roles. The same diff logic protects against
  * concurrent edits and prevents the 400 from an empty payload.
  *
+ * WHY no useEffect to sync checkedIds?
+ * eslint-plugin-react-hooks v7 added the set-state-in-effect rule. The fix is
+ * the React "key" technique: the parent passes key={role?.id} to remount this
+ * component when the target role changes. The lazy useState initializer reads
+ * from role.permissions on mount without needing an effect.
+ *
  * WHY group permissions by resource?
  * A flat list of twenty permissions is hard to scan. Grouping by resource
  * (PRODUCT: READ, WRITE; ORDER: READ, etc.) lets the admin find the right
  * permission at a glance without scrolling through an unsorted list.
  */
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -57,6 +63,7 @@ function groupByResource(perms: PermissionResponse[]): Map<string, PermissionRes
 /**
  * Dialog that shows all available permissions grouped by resource as checkboxes,
  * pre-checked for the role's current assignments. Save sends only the diff.
+ * The parent must pass key={role?.id} to reset state when the role changes.
  *
  * @param props - ManagePermissionsDialogProps
  * @returns Dialog component
@@ -69,15 +76,11 @@ export function ManagePermissionsDialog({
   const { data: allPermissions, isLoading, isError, error } = useAllPermissions()
   const mutation = useUpdateRolePermissions()
 
-  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
+  // Initialize from role.permissions on mount; key prop remounts on role change
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(
+    () => new Set(role?.permissions.map((p) => p.id) ?? []),
+  )
   const [mutationError, setMutationError] = useState<string | null>(null)
-
-  // Sync checkboxes to the role's current permissions when the role changes
-  useEffect(() => {
-    if (role) {
-      setCheckedIds(new Set(role.permissions.map((p) => p.id)))
-    }
-  }, [role])
 
   function handleClose(): void {
     setMutationError(null)
