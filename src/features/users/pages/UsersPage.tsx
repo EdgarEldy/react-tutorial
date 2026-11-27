@@ -1,5 +1,5 @@
 /**
- * UsersPage -- paginated table of all user accounts with RBAC admin actions.
+ * UsersPage: paginated table of all user accounts with RBAC admin actions.
  *
  * WHY disable lock/unlock/delete for the current user's own row?
  * An admin who locks or deletes their own account would be locked out of the
@@ -59,7 +59,8 @@ export function UsersPage(): JSX.Element {
         toast.success('User deleted.')
       },
       onError: (err) => {
-        const appErr = err as AppError
+        // Cast through unknown: Axios interceptor always throws AppError
+        const appErr = err as unknown as AppError
         setDeleteTarget(null)
         setRowError({ id: deleteTarget.id, message: appErr.message })
       },
@@ -74,7 +75,8 @@ export function UsersPage(): JSX.Element {
         toast.success(user.account_locked ? 'User unlocked.' : 'User locked.')
       },
       onError: (err) => {
-        const appErr = err as AppError
+        // Cast through unknown: Axios interceptor always throws AppError
+        const appErr = err as unknown as AppError
         setRowError({ id: user.id, message: appErr.message })
       },
     })
