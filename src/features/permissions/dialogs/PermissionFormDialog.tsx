@@ -1,5 +1,5 @@
 /**
- * PermissionFormDialog -- dialog for creating a new permission.
+ * PermissionFormDialog: dialog for creating a new permission.
  *
  * WHY no edit mode?
  * The API contract defines no PUT for permissions. A permission's identity is
@@ -75,7 +75,8 @@ export function PermissionFormDialog({ open, onClose }: PermissionFormDialogProp
     mutation.mutate(values, {
       onSuccess: () => handleClose(),
       onError: (err) => {
-        const appErr = err as AppError
+        // Cast through unknown: Axios interceptor always throws AppError
+        const appErr = err as unknown as AppError
         if (appErr.kind === 'VALIDATION' && appErr.fieldErrors) {
           Object.entries(appErr.fieldErrors).forEach(([field, message]) => {
             form.setError(field as keyof FormValues, { message })
