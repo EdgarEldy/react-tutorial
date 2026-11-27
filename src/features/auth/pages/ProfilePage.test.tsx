@@ -3,7 +3,7 @@
  *
  * WHY these tests?
  * ProfilePage reads profile data from the Zustand auth store (currentUser,
- * roles, permissions) that was populated during login/session restore -- no
+ * roles, permissions) that was populated during login/session restore; no
  * initial HTTP call is made. The edit dialog calls PUT /users/{id} via
  * useMutation. We verify:
  * - Initial render shows the values stored in the auth store.
