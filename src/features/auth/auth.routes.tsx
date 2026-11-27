@@ -40,10 +40,8 @@ const ProfilePage = lazy(() =>
 )
 
 /**
- * Public auth routes (no shell layout, no auth required).
- *
- * These are the top-level routes for login, register, activation, and
- * password management. They render full-page forms with their own layout.
+ * Public auth routes (no Shell): login, register, activate, forgot/reset
+ * password. All render as full-page forms outside the sidebar layout.
  *
  * @returns Array of RouteObject for the auth flow pages
  */
@@ -58,10 +56,8 @@ export function getPublicAuthRoutes(): RouteObject[] {
 }
 
 /**
- * Protected auth routes (inside the Shell layout, require authentication).
- *
- * ProfilePage is nested under ProtectedRoute in router.tsx so only
- * authenticated users can reach /profile.
+ * Protected auth routes requiring authentication: /profile only.
+ * Nested under ProtectedRoute in router.tsx.
  *
  * @returns Array of RouteObject for the authenticated profile page
  */
