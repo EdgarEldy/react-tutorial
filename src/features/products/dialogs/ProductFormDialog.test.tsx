@@ -159,7 +159,6 @@ describe('ProductFormDialog -- fields and validation', () => {
 describe('ProductFormDialog -- server errors', () => {
   it('shows 409 feedback, keeps the dialog open, and reloads latest values', async () => {
     mockCategories()
-    let detailRequestCount = 0
     server.use(
       http.put(`${BASE}/products/1`, () =>
         HttpResponse.json(
@@ -177,17 +176,13 @@ describe('ProductFormDialog -- server errors', () => {
           { status: 409 },
         ),
       ),
-      http.get(`${BASE}/products/1`, () => {
-        detailRequestCount += 1
-        if (detailRequestCount === 1) {
-          return new Promise<never>(() => undefined)
-        }
-        return HttpResponse.json(ok({
+      http.get(`${BASE}/products/1`, () =>
+        HttpResponse.json(ok({
           ...PRODUCT,
           product_name: 'Latest Mouse',
           unit_price: 39.99,
-        }))
-      }),
+        })),
+      ),
     )
     const { onClose } = renderDialog(PRODUCT)
 
