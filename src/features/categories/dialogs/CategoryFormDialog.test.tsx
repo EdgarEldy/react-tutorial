@@ -71,7 +71,7 @@ describe('CategoryFormDialog -- fields and modes', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^create$/i }))
 
-    expect(await screen.findByText(/category name must be at least 2 characters/i)).toBeInTheDocument()
+    expect(await screen.findByText(/category name is required/i)).toBeInTheDocument()
   })
 
   it('pre-fills category name in edit mode', () => {
