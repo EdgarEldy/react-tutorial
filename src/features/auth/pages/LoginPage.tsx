@@ -51,11 +51,8 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>
 
 /**
- * Full-page login form.
- *
- * Uses useMutation from TanStack Query for the login HTTP call. This gives us
- * isPending (disable the submit button), isError, and onSuccess/onError
- * lifecycle hooks without manual state management.
+ * Full-page login form; uses useMutation for the HTTP call so isPending
+ * and onSuccess/onError are available without manual state management.
  *
  * @returns Login form page (no Shell layout, full-page centered)
  */
