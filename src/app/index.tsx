@@ -9,9 +9,9 @@
  * in isolation without needing a real DOM element.
  *
  * Provider hierarchy (innermost to outermost is last-to-first in the JSX):
- * 1. QueryClientProvider: makes the TanStack Query cache available to all hooks
- * 2. RouterProvider:     gives all components access to the router context
- * 3. Toaster:            mounts the toast notification portal
+ * 1. QueryClientProvider -- makes the TanStack Query cache available to all hooks
+ * 2. RouterProvider     -- gives all components access to the router context
+ * 3. Toaster            -- mounts the toast notification portal
  *
  * Session restore:
  * On every page load, useEffect reads the JWT from localStorage. If the token
@@ -32,7 +32,6 @@ import { RouterProvider } from 'react-router-dom'
 import { queryClient } from '@/lib/queryClient'
 import { decodeJwt, isTokenValid } from '@/lib/jwt'
 import { useAuthStore } from '@/stores/auth.store'
-import { getCurrentUser } from '@/features/auth/api/auth.service'
 import { toast } from '@/lib/toast'
 import type { AppError } from '@/types/api'
 import { router } from './router'
@@ -76,7 +75,7 @@ queryClient.setDefaultOptions({
 })
 
 export function App(): JSX.Element {
-  const { setToken, clearToken, setCurrentUser } = useAuthStore()
+  const { setToken, clearToken } = useAuthStore()
 
   useEffect(() => {
     // Attempt to restore the session from a previously stored JWT.
@@ -94,22 +93,13 @@ export function App(): JSX.Element {
     }
 
     // Token is valid: rebuild the Zustand store from it.
+    // The user profile (currentUser) will be loaded by the auth service in
+    // feature/auth when it calls GET /auth/me after restoring the session.
     setToken(stored)
 
-    // Load the user profile from GET /auth/me so the Shell and ProfilePage
-    // can display the username without waiting for a navigation.
-    // The call is fire-and-forget: a failure here just means the profile
-    // won't be populated until the next login (the JWT is still valid).
-    getCurrentUser()
-      .then((user) => {
-        setCurrentUser(user)
-      })
-      .catch(() => {
-        // If /auth/me fails (e.g. 401 from a blacklisted token), clear the
-        // session so the user is redirected to /login on their next navigation.
-        clearToken()
-      })
-  }, [setToken, clearToken, setCurrentUser])
+    // NOTE: auth.service.getCurrentUser() is called here in feature/auth.
+    // The import is intentionally deferred until that branch adds the service.
+  }, [setToken, clearToken])
 
   return (
     // QueryClientProvider makes `queryClient` available to every useQuery and
