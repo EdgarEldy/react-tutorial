@@ -231,7 +231,9 @@ export function UsersPage(): JSX.Element {
         user={editUser}
       />
 
+      {/* key remounts the dialog on each user so lazy useState re-initializes */}
       <ManageRolesDialog
+        key={rolesUser?.id ?? 'no-user'}
         open={rolesUser !== null}
         onClose={() => setRolesUser(null)}
         user={rolesUser}
