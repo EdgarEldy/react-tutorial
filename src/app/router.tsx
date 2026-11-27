@@ -44,10 +44,7 @@ import { NotFound } from '@/components/layout/NotFound'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { RoleRoute } from '@/components/auth/RoleRoute'
 
-// Auth routes: public (login, register, etc.) and protected (/profile).
-// WHY import from auth.routes.tsx instead of defining inline?
-// Each feature owns its route definitions. The router assembles them without
-// knowing the page component paths, keeping the router file short.
+// Auth feature routes: public (login/register/etc.) and protected (/profile).
 import {
   getPublicAuthRoutes,
   getProtectedAuthRoutes,
