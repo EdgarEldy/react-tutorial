@@ -165,7 +165,7 @@ describe('ForgotPasswordPage -- always-200 confirmation', () => {
     await waitFor(() => {
       expect(screen.getByText(/check your email/i)).toBeInTheDocument()
     })
-    // The form is replaced, not an error message -- intentional design
+    // The form is replaced, not an error message; intentional design for anti-enumeration
     expect(screen.queryByRole('button', { name: /send reset link/i })).not.toBeInTheDocument()
   })
 
