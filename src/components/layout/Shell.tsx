@@ -47,11 +47,8 @@ import { logout } from '@/features/auth/api/auth.service'
 import { cn } from '@/lib/utils'
 
 /**
- * Shell layout: dark sidebar + sticky toolbar + scrollable main area.
- *
- * Used as the layout route element for all non-auth pages in router.tsx.
- * Authentication state is read from the Zustand store via useAuth() so the
- * nav links react when the user logs in or out.
+ * Shell layout: dark sidebar + sticky toolbar + scrollable content area.
+ * Used as the layout route element for all non-auth pages via router.tsx.
  *
  * @returns {JSX.Element} Full-height shell with sidebar and outlet
  */
@@ -81,17 +78,11 @@ export function Shell(): JSX.Element {
   }, [isDark])
 
   /**
-   * Log the user out: call POST /auth/logout to blacklist the JWT server-side,
-   * then clear the local session and navigate to /login.
-   *
-   * WHY call clearToken() even if the backend call fails?
-   * The business rule states: "logout must call the backend then clear the
-   * session even if the call failed". This prevents a stuck state where the
-   * user cannot log out because the server is temporarily unavailable.
+   * POST /auth/logout to blacklist the JWT, then always clear the local session
+   * even on failure to prevent a stuck-logout state.
    */
   const handleLogout = (): void => {
-    // Fire-and-forget: the promise is not awaited so the UI responds instantly.
-    // The .catch() ensures clearToken is always called regardless of server state.
+    // Fire-and-forget: promise not awaited so clearToken always runs via .finally().
     logout()
       .catch(() => {
         // Backend logout failure is non-fatal; local session is cleared below.
