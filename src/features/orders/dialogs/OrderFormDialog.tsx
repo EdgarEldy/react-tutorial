@@ -166,6 +166,12 @@ export function OrderFormDialog({
    */
   function handleAddCartItem(values: CreateOrderValues): void {
     setCreateError('')
+    if (!Number.isInteger(values.quantity) || values.quantity <= 0) {
+      createForm.setError('quantity', {
+        message: 'Quantity must be a positive whole number',
+      })
+      return
+    }
     addCartMutation.mutate(
       { product_id: values.product_id, quantity: values.quantity },
       { onError: handleError },
