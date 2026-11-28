@@ -18,11 +18,13 @@ export const cartKeys = {
 
 /**
  * Fetch the authenticated user's current cart.
+ * @param enabled - Whether the cart query should run
  * @returns TanStack Query result for the cart and estimate total
  */
-export function useCart(): UseQueryResult<CartResponse, Error> {
+export function useCart(enabled: boolean = true): UseQueryResult<CartResponse, Error> {
   return useQuery({
     queryKey: cartKeys.current,
     queryFn: getCart,
+    enabled,
   })
 }

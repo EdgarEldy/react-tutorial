@@ -56,6 +56,16 @@ const editOrderSchema = z.object({
 
 type EditOrderValues = z.infer<typeof editOrderSchema>
 
+const createOrderSchema = z.object({
+  product_id: z.number().int().positive('Product is required'),
+  quantity: z
+    .number()
+    .int('Quantity must be a whole number')
+    .positive('Quantity must be greater than zero'),
+})
+
+type CreateOrderValues = z.infer<typeof createOrderSchema>
+
 /**
  * Controlled props for order create and edit dialogs.
  * WHY: The page owns open state and the selected order while this dialog owns write state.
@@ -80,15 +90,13 @@ export function OrderFormDialog({
   order,
 }: OrderFormDialogProps): JSX.Element {
   const isEditMode = order !== null
-  const cartQuery = useCart()
+  const cartQuery = useCart(open && !isEditMode)
   const customersQuery = useCustomers({ page: 0, size: 1000 })
   const productsQuery = useProducts({ page: 0, size: 1000 })
   const addCartMutation = useAddCartItem()
   const removeCartMutation = useRemoveCartItem()
   const checkoutMutation = useCheckout()
   const updateMutation = useUpdateOrder()
-  const [productId, setProductId] = useState('')
-  const [quantity, setQuantity] = useState('1')
   const [createError, setCreateError] = useState('')
   const [savedOrder, setSavedOrder] = useState<OrderResponse | null>(null)
 
@@ -96,6 +104,14 @@ export function OrderFormDialog({
     resolver: zodResolver(editOrderSchema),
     defaultValues: {
       customer_id: 0,
+      product_id: 0,
+      quantity: 1,
+    },
+  })
+
+  const createForm = useForm<CreateOrderValues>({
+    resolver: zodResolver(createOrderSchema),
+    defaultValues: {
       product_id: 0,
       quantity: 1,
     },
@@ -110,12 +126,11 @@ export function OrderFormDialog({
       })
     } else {
       editForm.reset()
-      setProductId('')
-      setQuantity('1')
+      createForm.reset()
       setCreateError('')
       setSavedOrder(null)
     }
-  }, [order, isEditMode, editForm])
+  }, [order, isEditMode, editForm, createForm])
 
   /**
    * Close the dialog and reset local state.
@@ -126,8 +141,7 @@ export function OrderFormDialog({
     removeCartMutation.reset()
     checkoutMutation.reset()
     updateMutation.reset()
-    setProductId('')
-    setQuantity('1')
+    createForm.reset()
     setCreateError('')
     setSavedOrder(null)
     onClose()
@@ -140,6 +154,11 @@ export function OrderFormDialog({
    */
   function handleError(error: unknown): void {
     const appError = error as unknown as AppError
+    if (appError.kind === 'VALIDATION' && appError.fieldErrors) {
+      Object.entries(appError.fieldErrors).forEach(([field, message]) => {
+        createForm.setError(field as keyof CreateOrderValues, { message })
+      })
+    }
     setCreateError(appError.message)
   }
 
@@ -147,20 +166,10 @@ export function OrderFormDialog({
    * Validate and add a product to the authenticated cart.
    * @returns Nothing
    */
-  function handleAddCartItem(): void {
+  function handleAddCartItem(values: CreateOrderValues): void {
     setCreateError('')
-    const parsedProductId = Number(productId)
-    const parsedQuantity = Number(quantity)
-    if (!Number.isInteger(parsedProductId) || parsedProductId <= 0) {
-      setCreateError('Product is required')
-      return
-    }
-    if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0) {
-      setCreateError('Quantity must be a positive whole number')
-      return
-    }
     addCartMutation.mutate(
-      { product_id: parsedProductId, quantity: parsedQuantity },
+      { product_id: values.product_id, quantity: values.quantity },
       { onError: handleError },
     )
   }
@@ -193,6 +202,12 @@ export function OrderFormDialog({
       { id: order.id, body },
       { onSuccess: handleClose, onError: (error) => {
         const appError = error as unknown as AppError
+        if (appError.kind === 'VALIDATION' && appError.fieldErrors) {
+          Object.entries(appError.fieldErrors).forEach(([field, message]) => {
+            editForm.setError(field as keyof EditOrderValues, { message })
+          })
+          return
+        }
         editForm.setError('root', { message: appError.message })
       } },
     )
@@ -323,48 +338,65 @@ export function OrderFormDialog({
               </div>
             ) : (
               <>
-                <div className="grid gap-3 sm:grid-cols-[1fr_100px]">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium" htmlFor="order-product">
-                      Product
-                    </label>
-                    <Select value={productId} onValueChange={setProductId}>
-                      <SelectTrigger id="order-product" className="w-full">
-                        <SelectValue placeholder="Choose a product" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {products.map((product) => (
-                          <SelectItem key={product.id} value={String(product.id)}>
-                            {product.product_name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-medium" htmlFor="order-quantity">
-                      Quantity
-                    </label>
-                    <Input
-                      id="order-quantity"
-                      className="w-full"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={quantity}
-                      onChange={(event) => setQuantity(event.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleAddCartItem}
-                  disabled={isPending}
-                >
-                  Add to cart
-                </Button>
+                <Form {...createForm}>
+                  <form
+                    onSubmit={createForm.handleSubmit(handleAddCartItem)}
+                    className="space-y-3"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-[1fr_100px]">
+                      <FormField
+                        control={createForm.control}
+                        name="product_id"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Product</FormLabel>
+                            <Select
+                              value={field.value > 0 ? String(field.value) : ''}
+                              onValueChange={(value) => field.onChange(Number(value))}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Choose a product" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {products.map((product) => (
+                                  <SelectItem key={product.id} value={String(product.id)}>
+                                    {product.product_name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={createForm.control}
+                        name="quantity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Quantity</FormLabel>
+                            <FormControl>
+                              <Input
+                                className="w-full"
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={field.value}
+                                onChange={(event) => field.onChange(Number(event.target.value))}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <Button type="submit" variant="outline" disabled={isPending}>
+                      Add to cart
+                    </Button>
+                  </form>
+                </Form>
 
                 {cartQuery.isLoading && <p className="text-sm text-muted-foreground">Loading cart...</p>}
                 {cartQuery.isError && (
