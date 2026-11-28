@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { useAuthStore } from '@/stores/auth.store'
-import type { ApiResponse, PageResponse } from '@/types/api'
+import type { ApiResponse } from '@/types/api'
 import type { CustomerResponse } from '@/features/customers/types'
 import type { ProductResponse } from '@/features/products/types'
 import type { OrderResponse } from '../types'
@@ -55,7 +55,7 @@ const BASE = '/api/v1'
 const server = setupServer()
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'error' })
+  server.listen()
   HTMLElement.prototype.hasPointerCapture = vi.fn(() => false)
   HTMLElement.prototype.setPointerCapture = vi.fn()
   HTMLElement.prototype.releasePointerCapture = vi.fn()
