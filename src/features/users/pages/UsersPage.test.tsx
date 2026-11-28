@@ -246,11 +246,8 @@ describe('UsersPage -- own-row action restrictions', () => {
     await waitFor(() => {
       expect(screen.getByText('alice')).toBeInTheDocument()
     })
-
-    // Find all Lock buttons and verify the first one (alice's row) is disabled
-    const lockButtons = screen.getAllByRole('button', { name: /lock|unlock/i })
-    // alice is the first row; her Lock button should be disabled
-    expect(lockButtons[0]).toBeDisabled()
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[0])
+    expect(screen.getByRole('menuitem', { name: /lock/i })).toHaveAttribute('data-disabled')
   })
 
   it('enables the Lock button on another user row', async () => {
@@ -259,9 +256,8 @@ describe('UsersPage -- own-row action restrictions', () => {
       expect(screen.getByText('bob')).toBeInTheDocument()
     })
 
-    const lockButtons = screen.getAllByRole('button', { name: /lock|unlock/i })
-    // bob is the second row; his Lock button should be enabled
-    expect(lockButtons[1]).not.toBeDisabled()
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[1])
+    expect(screen.getByRole('menuitem', { name: /lock/i })).not.toHaveAttribute('data-disabled')
   })
 
   it('disables the Delete button on the current user row', async () => {
@@ -270,9 +266,8 @@ describe('UsersPage -- own-row action restrictions', () => {
       expect(screen.getByText('alice')).toBeInTheDocument()
     })
 
-    const deleteButtons = screen.getAllByRole('button', { name: /delete/i })
-    // The first Delete button belongs to alice's row
-    expect(deleteButtons[0]).toBeDisabled()
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[0])
+    expect(screen.getByRole('menuitem', { name: /delete/i })).toHaveAttribute('data-disabled')
   })
 
   it('enables the Delete button on another user row', async () => {
@@ -281,9 +276,8 @@ describe('UsersPage -- own-row action restrictions', () => {
       expect(screen.getByText('bob')).toBeInTheDocument()
     })
 
-    const deleteButtons = screen.getAllByRole('button', { name: /delete/i })
-    // bob's Delete button should be enabled
-    expect(deleteButtons[1]).not.toBeDisabled()
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[1])
+    expect(screen.getByRole('menuitem', { name: /delete/i })).not.toHaveAttribute('data-disabled')
   })
 })
 
@@ -316,9 +310,8 @@ describe('UsersPage -- 422 inline error on lock', () => {
       expect(screen.getByText('bob')).toBeInTheDocument()
     })
 
-    // Click the Lock button on bob's row (second Lock button)
-    const lockButtons = screen.getAllByRole('button', { name: /lock|unlock/i })
-    await userEvent.click(lockButtons[1])
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[1])
+    await userEvent.click(screen.getByRole('menuitem', { name: /lock/i }))
 
     await waitFor(() => {
       expect(screen.getByText('Account lock failed')).toBeInTheDocument()
@@ -355,9 +348,8 @@ describe('UsersPage -- 422 inline error on delete', () => {
       expect(screen.getByText('bob')).toBeInTheDocument()
     })
 
-    // Click the Delete button in bob's row to open the ConfirmDialog
-    const deleteButtons = screen.getAllByRole('button', { name: /delete/i })
-    await userEvent.click(deleteButtons[1])
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[1])
+    await userEvent.click(screen.getByRole('menuitem', { name: /delete/i }))
 
     // Wait for the ConfirmDialog to appear, then click the confirm button
     await waitFor(() => {

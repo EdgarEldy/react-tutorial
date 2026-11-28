@@ -242,9 +242,8 @@ describe('RolesPage -- 422 inline error on delete', () => {
       expect(screen.getByText('ADMIN')).toBeInTheDocument()
     })
 
-    // Click the Delete button in ADMIN's row
-    const deleteButtons = screen.getAllByRole('button', { name: /delete/i })
-    await userEvent.click(deleteButtons[0])
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[0])
+    await userEvent.click(screen.getByRole('menuitem', { name: /delete/i }))
 
     // Confirm in the ConfirmDialog
     await waitFor(() => {
