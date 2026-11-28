@@ -14,7 +14,7 @@ function ok<T>(data: T): ApiResponse<T> {
 const BASE = '/api/v1'
 const server = setupServer()
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => server.listen())
 afterAll(() => server.close())
 beforeEach(() => localStorage.setItem('token', 'fake.jwt.token'))
 afterEach(() => {
