@@ -50,8 +50,8 @@ const editOrderSchema = z.object({
   product_id: z.number().int().positive('Product is required'),
   quantity: z
     .number()
-    .int('Quantity must be a whole number')
-    .positive('Quantity must be greater than zero'),
+    .int('Quantity must be a positive whole number')
+    .positive('Quantity must be a positive whole number'),
 })
 
 type EditOrderValues = z.infer<typeof editOrderSchema>
@@ -60,8 +60,8 @@ const createOrderSchema = z.object({
   product_id: z.number().int().positive('Product is required'),
   quantity: z
     .number()
-    .int('Quantity must be a whole number')
-    .positive('Quantity must be greater than zero'),
+    .int('Quantity must be a positive whole number')
+    .positive('Quantity must be a positive whole number'),
 })
 
 type CreateOrderValues = z.infer<typeof createOrderSchema>
@@ -127,8 +127,6 @@ export function OrderFormDialog({
     } else {
       editForm.reset()
       createForm.reset()
-      setCreateError('')
-      setSavedOrder(null)
     }
   }, [order, isEditMode, editForm, createForm])
 
