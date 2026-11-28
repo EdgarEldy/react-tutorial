@@ -92,6 +92,12 @@ const OrderDetailPage = lazy(() =>
   })),
 )
 
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/pages/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  })),
+)
+
 // RBAC administration: ADMIN only
 const UsersPage = lazy(() =>
   import('@/features/users/pages/UsersPage').then((m) => ({ default: m.UsersPage })),
@@ -158,8 +164,7 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          // Root redirects to /categories once authenticated
-          { path: '/', element: <CategoriesPage /> },
+          { path: '/', element: <DashboardPage /> },
           // Protected auth routes (/profile) from auth.routes.tsx
           ...getProtectedAuthRoutes(),
           { path: '/customers', element: <CustomersPage /> },
