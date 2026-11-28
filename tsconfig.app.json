@@ -4,7 +4,7 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client"],
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
@@ -16,11 +16,28 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Strict mode: enables strictNullChecks, noImplicitAny, strictFunctionTypes, etc.
+       This is non-negotiable for the tutorial -- catching null/undefined errors at
+       compile time rather than at runtime is one of the core lessons. */
+    "strict": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Path aliases: '@' resolves to 'src/' so imports like '@/lib/utils'
+       work consistently regardless of the file's location in the tree.
+       This is the standard shadcn/ui convention.
+       baseUrl is deprecated in TypeScript 6+ in favour of explicit rootDir
+       management, but shadcn/ui tooling still requires it for paths resolution.
+       ignoreDeprecations silences the warning. */
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src"]
 }
