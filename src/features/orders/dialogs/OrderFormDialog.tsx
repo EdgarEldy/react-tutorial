@@ -238,6 +238,7 @@ export function OrderFormDialog({
             <form
               onSubmit={editForm.handleSubmit(handleEditSubmit)}
               className="space-y-4"
+              noValidate
             >
               <FormField
                 control={editForm.control}
@@ -346,6 +347,7 @@ export function OrderFormDialog({
                   <form
                     onSubmit={createForm.handleSubmit(handleAddCartItem)}
                     className="space-y-3"
+                    noValidate
                   >
                     <div className="grid gap-3 sm:grid-cols-[1fr_100px]">
                       <FormField
