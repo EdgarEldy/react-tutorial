@@ -51,9 +51,55 @@ s'il est invalide ou expiré, il est effacé ; sinon le store est reconstruit av
 Les erreurs `FORBIDDEN`, `SERVER` et `NETWORK` déclenchent un toast. Les erreurs `CONFLICT` et
 `BUSINESS_RULE` sont traitées là où l'action a eu lieu.
 
+## Extrait commenté : une seule forme d'erreur
+
+```ts
+export function mapStatusToKind(status: number): ErrorKind {
+  if (status === 0) return 'NETWORK'
+  if (status === 400) return 'VALIDATION'
+  if (status === 401) return 'UNAUTHENTICATED'
+  // ... 403, 404, 409, 422
+  return 'SERVER'
+}
+```
+
+Les écrans ne lisent jamais un code HTTP : ils testent `error.kind`. Si le backend change la forme de ses
+erreurs, un seul fichier est à modifier.
+
+## Extrait commenté : une route gardienne
+
+```tsx
+export function RoleRoute({ role }: RoleRouteProps): JSX.Element {
+  const hasRole = useHasRole(role)
+  if (!hasRole) {
+    return <Navigate to="/" replace />
+  }
+  return <Outlet />
+}
+```
+
+La route n'a pas de chemin : elle enveloppe ses enfants. `replace` évite que le bouton « Précédent » ramène
+sur la page interdite.
+
+## Essayer
+
+1. Lancez l'application et basculez le thème : le choix survit au rechargement.
+2. Ouvrez `/nimporte-quoi` : la page 404 s'affiche.
+3. Sans être connecté, ouvrez `/customers` : vous arrivez sur `/login?returnUrl=%2Fcustomers`.
+
 ## Tests
 
-`errorMapper`, `jwt`, intercepteurs Axios, puis les gardes et hooks de droits.
+| Fichier de test | Cas |
+|---|---|
+| `HasPermission.test.tsx` | 8 |
+| `HasRole.test.tsx` | 10 |
+| `ProtectedRoute.test.tsx` | 6 |
+| `RoleRoute.test.tsx` | 6 |
+| `useHasPermission.test.ts` | 5 |
+| `useHasRole.test.ts` | 5 |
+| `axios.test.ts` | 7 |
+| `errorMapper.test.ts` | 21 |
+| `jwt.test.ts` | 18 |
 
 ## À retenir
 
