@@ -70,9 +70,57 @@ Shared additions: `form.tsx`, `input.tsx`, `select.tsx`, `password-input.tsx` (s
 | `confirm_password` | Same as the password |
 | `activation_code` | Exactly 6 digits |
 
+## Code excerpt: login
+
+```ts
+onSuccess: async (data) => {
+  setAuthError(null)
+  setToken(data.access_token)          // roles and permissions read from the token
+  try {
+    const user = await getCurrentUser() // profile shown in the top bar
+    setCurrentUser(user)
+  } catch {
+    // login stays valid even if the profile cannot be loaded
+  }
+  const returnUrl = searchParams.get('returnUrl') ?? '/'
+  navigate(returnUrl, { replace: true })
+}
+```
+
+## Code excerpt: comparing two fields with Zod
+
+```ts
+.refine((data) => data.password === data.confirm_password, {
+  message: 'Passwords do not match',
+  path: ['confirm_password'],   // the message shows under the second field
+})
+```
+
+## What you learn
+
+- A JWT can be read in the browser, but not verified there.
+- A Zustand store is usable outside components (`useAuthStore.getState()`), for instance in an interceptor.
+- React Hook Form's `setError` puts backend errors back on the right fields.
+- A deliberately neutral answer protects against account enumeration.
+
+## Try it
+
+1. Register with two different passwords: the form blocks without calling the API.
+2. Sign in with a wrong password: the message appears in the form.
+3. Request a reset for an unknown address: the confirmation is identical.
+
 ## Tests
 
-Authentication store, service and each page (validation, success, errors).
+| Test file | Cases |
+|---|---|
+| `auth.service.test.ts` | 10 |
+| `ActivateAccountPage.test.tsx` | 11 |
+| `ForgotPasswordPage.test.tsx` | 10 |
+| `LoginPage.test.tsx` | 12 |
+| `ProfilePage.test.tsx` | 17 |
+| `RegisterPage.test.tsx` | 14 |
+| `ResetPasswordPage.test.tsx` | 13 |
+| `auth.store.test.ts` | 20 |
 
 ## See also
 
