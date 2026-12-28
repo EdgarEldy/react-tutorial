@@ -52,6 +52,42 @@ features/customers/
 Field errors are placed on their fields, and the backend message also shows at the bottom of the dialog.
 A refused deletion is reported under the row.
 
+## Code excerpt: nested cache keys
+
+```ts
+detail: (id: number) => ['customers', 'detail', id] as const,
+orders: (id: number, params) => ['customers', 'detail', id, 'orders', params] as const,
+```
+
+The history is filed under the customer: invalidating the detail also invalidates their orders.
+
+## Code excerpt: only assign known fields
+
+```ts
+if (field in customerSchema.shape) {
+  form.setError(field as keyof CustomerFormValues, { message })
+}
+```
+
+## What you learn
+
+- Two independent queries on one page, each with its own states.
+- Validating a format with a regular expression.
+- The difference between a protected route (read) and a reserved button (write).
+
+## Try it
+
+1. Create a customer with telephone `abc`: the form refuses it.
+2. Create two customers with the same email: the backend message appears.
+3. Open a customer with no order: two empty states appear.
+
 ## Tests
 
-Service, hooks, mutations, pages and dialog.
+| Test file | Cases |
+|---|---|
+| `customers.service.test.ts` | 9 |
+| `useCustomerMutations.test.tsx` | 4 |
+| `useCustomers.test.tsx` | 7 |
+| `CustomerFormDialog.test.tsx` | 8 |
+| `CustomerDetailPage.test.tsx` | 9 |
+| `CustomersPage.test.tsx` | 7 |
