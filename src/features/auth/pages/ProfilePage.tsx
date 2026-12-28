@@ -56,7 +56,7 @@ const editProfileSchema = z.object({
     .max(50, 'Username too long')
     .optional()
     .or(z.literal('')),
-  email: z.string().email('Enter a valid email address').optional().or(z.literal('')),
+  email: z.email('Enter a valid email address').optional().or(z.literal('')),
 })
 
 type EditProfileFormValues = z.infer<typeof editProfileSchema>
