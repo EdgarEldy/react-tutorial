@@ -16,6 +16,43 @@
 
 Configuration is in `vite.config.ts` (`jsdom`, globals) and `src/test/setup.ts`.
 
+## Anatomy of a test
+
+MSW plays the backend. This excerpt checks that reading categories is public and that the envelope is
+removed:
+
+```ts
+const server = setupServer()
+beforeAll(() => server.listen())
+afterEach(() => server.resetHandlers())
+afterAll(() => server.close())
+
+it('forwards pagination params and returns the unwrapped page', async () => {
+  let authorization: string | null = null
+  server.use(
+    http.get('/api/v1/categories', ({ request }) => {
+      authorization = request.headers.get('authorization')
+      return HttpResponse.json(ok(categoriesPage()))
+    }),
+  )
+
+  const result = await getCategories({ page: 1, size: 20 })
+
+  expect(authorization).toBeNull()                       // no token sent
+  expect(result.content[0].category_name).toBe('Electronics')
+})
+```
+
+A shortened version of `categories.service.test.ts`, where `ok` and `categoriesPage` build the responses.
+
+## Running part of the tests
+
+```bash
+npx vitest run src/features/orders          # one folder
+npx vitest run -t "returns the unwrapped"   # by test name
+npm run test:coverage                       # with coverage
+```
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on every push and on pull requests to
