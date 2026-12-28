@@ -59,6 +59,33 @@ and relies on these libraries.
 | `lucide-react` | ^1.81.0 | SVG icons | core |
 | `react-hot-toast` | ^2.6.1 | Temporary notifications, through `src/lib/toast.ts` | core |
 
+## How they work together
+
+| Need | Chain |
+|---|---|
+| Show data | `axios` fetches, `@tanstack/react-query` caches, `react` renders |
+| Validate a form | `zod` describes, `@hookform/resolvers` connects, `react-hook-form` holds the state |
+| Build a component | Radix brings accessibility, Tailwind styling, `cva` variants, `cn()` merging |
+| Test | `vitest` runs, `jsdom` simulates the browser, Testing Library interacts, `msw` answers |
+
+## Why these choices
+
+| Choice | Reason |
+|---|---|
+| TanStack Query over `useEffect` + `useState` | Cache, loading, errors and refetch already handled |
+| Zustand over a Context | Little code, targeted renders, readable outside React |
+| Axios over `fetch` | Interceptors, and HTTP errors rejected by default |
+| shadcn/ui over a closed library | The code is in the project, so it can be read and changed |
+
+## Adding a dependency
+
+```bash
+npm install <package>       # runtime
+npm install -D <package>    # development
+```
+
+One commit per dependency, then a line on this page.
+
 ## Development dependencies
 
 Used to build and check the project, not shipped to users.
