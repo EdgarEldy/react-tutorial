@@ -23,6 +23,20 @@ whose button retries them all.
 
 It has no service or types of its own: it reuses those of other features.
 
+## Code excerpt
+
+```ts
+const totalRevenue = recentOrders.reduce((sum, order) => sum + order.total_amount, 0)
+```
+
+This is not total revenue: only the 5 orders received are added up. A real global indicator should be
+computed by the backend.
+
+## Try it
+
+1. Open `/` after signing in and click each card: it leads to the matching list.
+2. Stop the backend, restart it, then reload the data with **Try again**.
+
 ## File
 
 `src/features/dashboard/pages/DashboardPage.tsx`
