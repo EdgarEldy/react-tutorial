@@ -74,12 +74,13 @@ for (const id of original) {
 ## Code excerpt: protecting yourself
 
 ```tsx
-const isSelf = user.id === currentUser?.id
+const isSelf = 
+  user.id === currentUser?.id || user.username === claims?.sub || user.email === claims?.sub
 <DropdownMenuItem disabled={isSelf}>Delete</DropdownMenuItem>
 ```
 
-This protection depends on `currentUser`: see [known limitations](14-known-limitations.md). The backend
-remains the last line of defence (422 when locking your own account).
+While the profile is loading, the token subject (`claims.sub`) also identifies your row. The backend remains
+the last line of defence (422 when locking your own account).
 
 ## What you learn
 

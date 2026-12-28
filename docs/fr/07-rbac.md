@@ -75,12 +75,13 @@ for (const id of original) {
 ## Extrait commenté : se protéger de soi-même
 
 ```tsx
-const isSelf = user.id === currentUser?.id
+const isSelf = 
+  user.id === currentUser?.id || user.username === claims?.sub || user.email === claims?.sub
 <DropdownMenuItem disabled={isSelf}>Delete</DropdownMenuItem>
 ```
 
-Cette protection dépend de `currentUser` : voir les [limites connues](14-known-limitations.md). Le backend
-reste le dernier rempart (422 si l'on verrouille son propre compte).
+Tant que le profil charge, le sujet du jeton (`claims.sub`) identifie aussi votre ligne. Le backend reste le
+dernier rempart (422 si l'on verrouille son propre compte).
 
 ## Ce que l'on apprend
 

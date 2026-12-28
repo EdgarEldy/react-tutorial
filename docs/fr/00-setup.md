@@ -129,7 +129,6 @@ déclarée dans `docker-compose.yml` doit exister au préalable.
 | Erreur sur les listes (500, 502 ou « Unable to connect ») | Backend arrêté | Le démarrer sur le port 8080 |
 | Port 5173 occupé | Un autre serveur Vite tourne | L'arrêter, ou utiliser le port proposé |
 | `EBADENGINE` à l'installation | Node.js trop ancien | Passer à Node.js 24 |
-| Retour à `/login` après un rechargement | Défaut connu de restauration de session | Se reconnecter ; voir les [limites connues](14-known-limitations.md) |
 | Retour à `/login` en cours d'usage | Jeton expiré ou refusé | Se reconnecter |
 | Aucun e-mail d'activation | Envoi d'e-mails non configuré côté backend | Vérifier la configuration du backend |
 | Menu « Admin » absent | Le compte n'a pas le rôle `ADMIN` | Attribuer le rôle, puis se reconnecter |

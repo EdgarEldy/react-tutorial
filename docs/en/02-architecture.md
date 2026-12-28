@@ -123,11 +123,9 @@ flowchart TD
   R --> Sh[Shell + current page]
 ```
 
-`App` also restores the session from the stored token, inside a `useEffect`.
-
-> **Warning**: a `useEffect` runs **after** the first render. On reload the store is still empty when
-> `ProtectedRoute` renders, so a protected page sends you to `/login` even with a valid token. See
-> [known limitations](14-known-limitations.md).
+The session is restored **before** the first render: `auth.store.ts` reads the token when the store is
+created, so `ProtectedRoute` sees it immediately. `App` then loads the profile with `GET /auth/me`, and
+`main.tsx` applies the saved theme.
 
 ## 5. The layers of a feature
 
@@ -264,10 +262,8 @@ triggers a new request.
 |---|---|---|
 | `staleTime: 60_000`, `retry: 1` | `lib/queryClient.ts` | Data fresh for a minute, a single retry |
 | 5 minute `staleTime` | `useAllCategories`, `useAllRoles`, `useAllPermissions` | Rarely changing reference lists |
-| Mutation `onError` | `app/index.tsx` | Toast for 403, 5xx and network failure |
-
-> The first row does not apply today: `setDefaultOptions` overwrites it (see
-> [known limitations](14-known-limitations.md)).
+| Mutation `onError` | `lib/queryClient.ts` | Toast for 403, 5xx and network failure |
+| `queryClient.clear()` | `lib/queryClient.ts` | The cache is emptied when the session ends |
 
 ## 8. Session and access
 
@@ -279,7 +275,6 @@ stateDiagram-v2
   Anonymous --> SignedIn: login then setToken
   SignedIn --> Anonymous: sign out
   SignedIn --> Anonymous: 401 response
-  SignedIn --> Anonymous: page reload (current defect)
 ```
 
 ### The token
@@ -296,8 +291,8 @@ interface JwtClaims {
 }
 ```
 
-Access rights come from the token. The profile (`currentUser`) comes from `GET /auth/me`, called after
-login.
+Access rights come from the token. The profile (`currentUser`) comes from `GET /auth/me`, called after login
+and after a reload.
 
 The browser **does not verify the signature**. Hiding a button improves the interface but protects nothing:
 the backend allows or refuses.

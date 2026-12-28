@@ -13,7 +13,7 @@
 | `/login` | `POST /auth/login`, then `GET /auth/me` | On 401 the backend message shows in the form. Otherwise go to `returnUrl` or `/` |
 | `/register` | `POST /auth/register` | Both passwords must match; then a "Check your email" screen |
 | `/activate-account` | `POST /auth/activate-account` | Email and the 6-digit code received by email |
-| `/forgot-password` | `POST /auth/forgot-password` | Always the same confirmation, so accounts cannot be probed |
+| `/forgot-password` | `POST /auth/forgot-password` | Same confirmation whether or not the account exists; server and network failures are reported |
 | `/reset-password?token=…` | `POST /auth/reset-password` | Without a token in the URL the page reports an invalid link |
 | `/profile` | `PUT /users/{id}` | Details, roles, permissions and an edit dialog |
 
@@ -121,7 +121,3 @@ onSuccess: async (data) => {
 | `RegisterPage.test.tsx` | 14 |
 | `ResetPasswordPage.test.tsx` | 13 |
 | `auth.store.test.ts` | 20 |
-
-## See also
-
-[Known limitations](14-known-limitations.md): profile after a reload, and network errors on these forms.
