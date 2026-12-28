@@ -42,8 +42,8 @@ toggle (stored in `localStorage` under `theme`) and user menu. The notification 
 
 ### Session restore
 
-On startup, `App` reads the token from `localStorage` (key `token`). If there is none, nothing happens; if
-it is invalid or expired, it is removed; otherwise the store is rebuilt with `setToken`. This happens too late for protected pages: see [known limitations](14-known-limitations.md).
+When the store is created it reads the token from `localStorage` (key `token`). An invalid or expired token is
+removed; otherwise the session is ready for the first render. No React effect is involved.
 
 ### Global mutation handling
 
