@@ -60,6 +60,33 @@ et s'appuie sur les bibliothèques suivantes.
 | `lucide-react` | ^1.81.0 | Icônes SVG | core |
 | `react-hot-toast` | ^2.6.1 | Notifications temporaires, via `src/lib/toast.ts` | core |
 
+## Comment elles travaillent ensemble
+
+| Besoin | Chaîne |
+|---|---|
+| Afficher des données | `axios` récupère, `@tanstack/react-query` met en cache, `react` affiche |
+| Valider un formulaire | `zod` décrit, `@hookform/resolvers` relie, `react-hook-form` gère l'état |
+| Construire un composant | Radix apporte l'accessibilité, Tailwind le style, `cva` les variantes, `cn()` la fusion |
+| Tester | `vitest` exécute, `jsdom` simule le navigateur, Testing Library interagit, `msw` répond |
+
+## Pourquoi ces choix
+
+| Choix | Raison |
+|---|---|
+| TanStack Query plutôt que `useEffect` + `useState` | Cache, chargement, erreurs et rafraîchissement déjà gérés |
+| Zustand plutôt qu'un Context | Peu de code, rendus ciblés, lisible hors de React |
+| Axios plutôt que `fetch` | Intercepteurs et erreurs HTTP rejetées par défaut |
+| shadcn/ui plutôt qu'une bibliothèque fermée | Le code est dans le projet, on peut le lire et le modifier |
+
+## Ajouter une dépendance
+
+```bash
+npm install <paquet>        # exécution
+npm install -D <paquet>     # développement
+```
+
+Un commit par dépendance, puis une ligne dans cette page.
+
 ## Dépendances de développement
 
 Elles servent à construire et vérifier le projet, sans être livrées à l'utilisateur.
