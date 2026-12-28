@@ -24,6 +24,20 @@ travaille, et un seul bandeau d'erreur dont le bouton les relance toutes.
 
 Elle ne possède ni service ni types : elle réutilise ceux des autres fonctionnalités.
 
+## Extrait commenté
+
+```ts
+const totalRevenue = recentOrders.reduce((sum, order) => sum + order.total_amount, 0)
+```
+
+Ce n'est pas le chiffre d'affaires total : seules les 5 commandes reçues sont additionnées. Un vrai
+indicateur global devrait être calculé par le backend.
+
+## Essayer
+
+1. Ouvrez `/` après connexion et cliquez sur chaque carte : elle mène à la liste correspondante.
+2. Arrêtez le backend et rechargez les données avec **Try again** après l'avoir relancé.
+
 ## Fichier
 
 `src/features/dashboard/pages/DashboardPage.tsx`
