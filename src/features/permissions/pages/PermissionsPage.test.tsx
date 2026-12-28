@@ -231,9 +231,8 @@ describe('PermissionsPage -- 422 inline error on delete', () => {
       expect(screen.getByText('PRODUCT')).toBeInTheDocument()
     })
 
-    // Click Delete for the first permission (PRODUCT:READ)
-    const deleteButtons = screen.getAllByRole('button', { name: /delete/i })
-    await userEvent.click(deleteButtons[0])
+    await userEvent.click(screen.getAllByRole('button', { name: /open menu/i })[0])
+    await userEvent.click(screen.getByRole('menuitem', { name: /delete/i }))
 
     // Confirm in the ConfirmDialog
     await waitFor(() => {

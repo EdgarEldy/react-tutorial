@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { toast } from '@/lib/toast'
 import type { AppError } from '@/types/api'
 import { useCategories } from '../api/useCategories'
@@ -66,6 +67,7 @@ export function CategoriesPage(): JSX.Element {
 
   const categories = data?.content ?? []
   const totalPages = data?.totalPages ?? 0
+  useClampPage(page, data?.totalPages, setPage)
 
   return (
     <div className="p-6">

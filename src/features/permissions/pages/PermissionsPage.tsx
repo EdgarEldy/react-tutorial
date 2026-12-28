@@ -11,7 +11,7 @@
  * what they see in this table to what they see in a decoded token.
  */
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { MoreHorizontal, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { usePermissions } from '../api/usePermissions'
 import { useDeletePermission } from '../api/usePermissionMutations'
 import { PermissionFormDialog } from '../dialogs/PermissionFormDialog'
@@ -67,6 +68,7 @@ export function PermissionsPage(): JSX.Element {
 
   const permissions = data?.content ?? []
   const totalPages = data?.totalPages ?? 0
+  useClampPage(page, data?.totalPages, setPage)
 
   return (
     <div className="p-6">
@@ -111,7 +113,7 @@ export function PermissionsPage(): JSX.Element {
                 {permissions.map((perm) => {
                   const thisRowError = rowError?.id === perm.id ? rowError.message : null
                   return (
-                    <>
+                    <Fragment key={perm.id}>
                       <tr key={perm.id} className="hover:bg-muted/30">
                         <td className="px-4 py-3">{perm.resource}</td>
                         <td className="px-4 py-3">{perm.action}</td>
@@ -146,7 +148,7 @@ export function PermissionsPage(): JSX.Element {
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   )
                 })}
               </tbody>
