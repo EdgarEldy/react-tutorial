@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { formatMoney } from '@/lib/utils'
 import { toast } from '@/lib/toast'
 import type { AppError } from '@/types/api'
@@ -119,6 +120,7 @@ export function OrdersPage(): JSX.Element {
 
   const orders = ordersQuery.data?.content ?? []
   const totalPages = ordersQuery.data?.totalPages ?? 0
+  useClampPage(page, ordersQuery.data?.totalPages, setPage)
   const customers = customersQuery.data?.content ?? []
   const products = productsQuery.data?.content ?? []
 
@@ -140,7 +142,7 @@ export function OrdersPage(): JSX.Element {
         <Select
           value={customerId === undefined ? '' : String(customerId)}
           onValueChange={(value) => {
-            setCustomerId(value ? Number(value) : undefined)
+            setCustomerId(value === 'all' ? undefined : Number(value))
             resetPage()
           }}
         >
@@ -148,6 +150,7 @@ export function OrdersPage(): JSX.Element {
             <SelectValue placeholder="Filter by customer" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="all">All customers</SelectItem>
             {customers.map((customer) => (
               <SelectItem key={customer.id} value={String(customer.id)}>
                 {customer.first_name} {customer.last_name}
@@ -159,7 +162,7 @@ export function OrdersPage(): JSX.Element {
         <Select
           value={productId === undefined ? '' : String(productId)}
           onValueChange={(value) => {
-            setProductId(value ? Number(value) : undefined)
+            setProductId(value === 'all' ? undefined : Number(value))
             resetPage()
           }}
         >
@@ -167,6 +170,7 @@ export function OrdersPage(): JSX.Element {
             <SelectValue placeholder="Filter by product" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="all">All products</SelectItem>
             {products.map((product) => (
               <SelectItem key={product.id} value={String(product.id)}>
                 {product.product_name}
