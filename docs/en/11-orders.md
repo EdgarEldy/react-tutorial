@@ -73,6 +73,42 @@ features/orders/
 
 `product_id` and `customer_id` are required; `quantity` is a positive integer.
 
+## Code excerpt: load the cart only when needed
+
+```ts
+const cartQuery = useCart(open && !isEditMode)
+```
+
+## Code excerpt: after checkout
+
+```ts
+onSuccess: () => {
+  void queryClient.invalidateQueries({ queryKey: cartKeys.current }) // the cart is emptied
+  void queryClient.invalidateQueries({ queryKey: ordersKeys.all })   // one more order in the list
+}
+```
+
+## What you learn
+
+- Two Zod schemas and two forms in one dialog (create and edit).
+- A mutation that invalidates several caches.
+- The difference between a displayed estimate and the amount computed by the server.
+
+## Try it
+
+1. Add two products to the cart, remove one, then check out.
+2. Close the dialog before checkout and reopen it: the backend kept the cart.
+3. Set the order to "confirmed" from the menu: the badge changes colour.
+
 ## Tests
 
-Cart and order services, hooks, the two-step dialog and pages.
+| Test file | Cases |
+|---|---|
+| `cart.service.test.ts` | 6 |
+| `orders.service.test.ts` | 8 |
+| `useCart.test.tsx` | 3 |
+| `useOrderMutations.test.tsx` | 6 |
+| `useOrders.test.tsx` | 5 |
+| `OrderFormDialog.test.tsx` | 6 |
+| `OrderDetailPage.test.tsx` | 5 |
+| `OrdersPage.test.tsx` | 6 |
