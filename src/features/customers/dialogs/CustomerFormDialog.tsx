@@ -36,7 +36,7 @@ const customerSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[0-9()\-\s]{7,20}$/, 'Enter a valid telephone number'),
-  email: z.string().trim().email('Enter a valid email address'),
+  email: z.string().trim().check(z.email('Enter a valid email address')),
   address: z.string().trim().min(1, 'Address is required'),
 })
 
