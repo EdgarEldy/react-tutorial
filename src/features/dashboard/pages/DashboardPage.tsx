@@ -22,7 +22,7 @@ export function DashboardPage(): JSX.Element {
   const categoriesQuery = useAllCategories()
   const productsQuery = useProducts({ page: 0, size: 1000 })
   const customersQuery = useCustomers({ page: 0, size: 5 })
-  const ordersQuery = useOrders({ page: 0, size: 5 })
+  const ordersQuery = useOrders({ page: 0, size: 5, sort: 'id,desc' })
 
   const isLoading =
     categoriesQuery.isLoading ||
