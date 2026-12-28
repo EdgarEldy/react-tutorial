@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/form'
 
 const forgotSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().min(1, 'Email is required').check(z.email('Enter a valid email address')),
 })
 
 type ForgotFormValues = z.infer<typeof forgotSchema>
