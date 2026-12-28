@@ -125,11 +125,9 @@ flowchart TD
   R --> Sh[Shell + page courante]
 ```
 
-`App` restaure aussi la session à partir du jeton enregistré, dans un `useEffect`.
-
-> **Attention** : un `useEffect` s'exécute **après** le premier rendu. Au rechargement, le store est encore
-> vide quand `ProtectedRoute` s'affiche : une page protégée renvoie donc vers `/login`, même avec un jeton
-> valide. Voir les [limites connues](14-known-limitations.md).
+La session est restaurée **avant** le premier rendu : `auth.store.ts` lit le jeton au moment où le store est
+créé, donc `ProtectedRoute` la voit immédiatement. `App` charge ensuite le profil avec `GET /auth/me`, et
+`main.tsx` applique le thème enregistré.
 
 ## 5. Les couches d'une fonctionnalité
 
@@ -266,10 +264,8 @@ donc déclenche une nouvelle requête.
 |---|---|---|
 | `staleTime: 60_000`, `retry: 1` | `lib/queryClient.ts` | Données fraîches une minute, un seul nouvel essai |
 | `staleTime` de 5 minutes | `useAllCategories`, `useAllRoles`, `useAllPermissions` | Listes de référence rarement modifiées |
-| `onError` des mutations | `app/index.tsx` | Toast pour 403, 5xx et panne réseau |
-
-> Les réglages de la première ligne ne s'appliquent pas aujourd'hui : `setDefaultOptions` les écrase
-> (voir les [limites connues](14-known-limitations.md)).
+| `onError` des mutations | `lib/queryClient.ts` | Toast pour 403, 5xx et panne réseau |
+| `queryClient.clear()` | `lib/queryClient.ts` | Le cache est vidé quand la session se termine |
 
 ## 8. Session et droits
 
@@ -281,7 +277,6 @@ stateDiagram-v2
   Anonyme --> Connecte: connexion puis setToken
   Connecte --> Anonyme: déconnexion
   Connecte --> Anonyme: réponse 401
-  Connecte --> Anonyme: rechargement de la page (défaut actuel)
 ```
 
 ### Le jeton
@@ -298,7 +293,7 @@ interface JwtClaims {
 }
 ```
 
-Les droits viennent du jeton. Le profil (`currentUser`) vient de `GET /auth/me`, appelé après la connexion.
+Les droits viennent du jeton. Le profil (`currentUser`) vient de `GET /auth/me`, appelé après la connexion et après un rechargement.
 
 Le navigateur **ne vérifie pas la signature**. Masquer un bouton améliore l'interface mais ne protège rien :
 c'est le backend qui autorise ou refuse.
