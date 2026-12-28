@@ -59,6 +59,58 @@ features/permissions/  api, dialogs (PermissionForm), pages/PermissionsPage
 `@radix-ui/react-dropdown-menu`: row actions are grouped in a "kebab" menu, a pattern every later feature
 reuses.
 
+## Code excerpt: computing the diff
+
+```ts
+const original = new Set(user?.roles.map((r) => r.id) ?? [])
+for (const id of checkedIds) {
+  if (!original.has(id)) add.push(id)
+}
+for (const id of original) {
+  if (!checkedIds.has(id)) remove.push(id)
+}
+```
+
+## Code excerpt: protecting yourself
+
+```tsx
+const isSelf = user.id === currentUser?.id
+<DropdownMenuItem disabled={isSelf}>Delete</DropdownMenuItem>
+```
+
+This protection depends on `currentUser`: see [known limitations](14-known-limitations.md). The backend
+remains the last line of defence (422 when locking your own account).
+
+## What you learn
+
+- Many-to-many relations edited with checkboxes.
+- Resetting a component's state with the `key` prop.
+- `setQueryData` to update a user's detail with the server response.
+
+## Try it
+
+1. Create a role, then a `REPORT:READ` permission, and assign it to the role.
+2. Try to delete that permission: the backend refuses and the message shows under the row.
+3. Open the menu on your own row: "Lock" and "Delete" are disabled.
+
 ## Tests
 
-Services, hooks, pages and dialogs of the three areas, including own-account protection and 422 display.
+| Test file | Cases |
+|---|---|
+| `permissions.service.test.ts` | 9 |
+| `usePermissionMutations.test.tsx` | 4 |
+| `usePermissions.test.tsx` | 5 |
+| `PermissionFormDialog.test.tsx` | 13 |
+| `PermissionsPage.test.tsx` | 8 |
+| `roles.service.test.ts` | 13 |
+| `useRoleMutations.test.tsx` | 8 |
+| `useRoles.test.tsx` | 5 |
+| `ManagePermissionsDialog.test.tsx` | 11 |
+| `RoleFormDialog.test.tsx` | 14 |
+| `RolesPage.test.tsx` | 9 |
+| `useUserMutations.test.tsx` | 9 |
+| `useUsers.test.tsx` | 6 |
+| `users.service.test.ts` | 15 |
+| `EditUserDialog.test.tsx` | 9 |
+| `ManageRolesDialog.test.tsx` | 9 |
+| `UsersPage.test.tsx` | 12 |
