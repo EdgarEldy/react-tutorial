@@ -99,12 +99,8 @@ export function RegisterPage(): JSX.Element {
         })
         return
       }
-      if (error.kind === 'BUSINESS_RULE') {
-        // 422: username/email already taken; show inline below the form
-        setServerError(error.message)
-        return
-      }
-      // SERVER and NETWORK are handled by the global mutation onError in app/index.tsx
+      // 422 (name or email taken), server and network failures are shown below the form
+      setServerError(error.message)
     },
   })
 
