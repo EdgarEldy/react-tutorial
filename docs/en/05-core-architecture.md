@@ -99,6 +99,10 @@ forbidden page.
 | `axios.test.ts` | 7 |
 | `errorMapper.test.ts` | 21 |
 | `jwt.test.ts` | 18 |
+| `auth.store.restore.test.ts` | 2 |
+| `queryClient.test.ts` | 2 |
+| `useClampPage.test.ts` | 2 |
+| `RouteError.test.tsx` | 1 |
 
 ## Takeaway
 

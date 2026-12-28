@@ -115,9 +115,10 @@ onSuccess: async (data) => {
 |---|---|
 | `auth.service.test.ts` | 10 |
 | `ActivateAccountPage.test.tsx` | 11 |
-| `ForgotPasswordPage.test.tsx` | 10 |
-| `LoginPage.test.tsx` | 12 |
+| `ForgotPasswordPage.test.tsx` | 11 |
+| `LoginPage.test.tsx` | 14 |
 | `ProfilePage.test.tsx` | 17 |
 | `RegisterPage.test.tsx` | 14 |
 | `ResetPasswordPage.test.tsx` | 13 |
 | `auth.store.test.ts` | 20 |
+| `index.test.tsx` | 1 |

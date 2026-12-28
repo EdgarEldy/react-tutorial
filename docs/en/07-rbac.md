@@ -114,4 +114,4 @@ the last line of defence (422 when locking your own account).
 | `users.service.test.ts` | 15 |
 | `EditUserDialog.test.tsx` | 9 |
 | `ManageRolesDialog.test.tsx` | 9 |
-| `UsersPage.test.tsx` | 12 |
+| `UsersPage.test.tsx` | 13 |
