@@ -52,6 +52,42 @@ features/customers/
 Les erreurs de champ sont placées sur les champs concernés ; le message du backend s'affiche aussi en bas
 du dialogue. Une suppression refusée est signalée sous la ligne.
 
+## Extrait commenté : des clés de cache imbriquées
+
+```ts
+detail: (id: number) => ['customers', 'detail', id] as const,
+orders: (id: number, params) => ['customers', 'detail', id, 'orders', params] as const,
+```
+
+L'historique est rangé sous le client : invalider le détail invalide aussi ses commandes.
+
+## Extrait commenté : n'affecter que les champs connus
+
+```ts
+if (field in customerSchema.shape) {
+  form.setError(field as keyof CustomerFormValues, { message })
+}
+```
+
+## Ce que l'on apprend
+
+- Deux requêtes indépendantes sur une même page, avec leurs propres états.
+- La validation d'un format avec une expression régulière.
+- La différence entre une route protégée (lecture) et un bouton réservé (écriture).
+
+## Essayer
+
+1. Créez un client avec un téléphone `abc` : le formulaire refuse.
+2. Créez deux clients avec le même e-mail : le message du backend s'affiche.
+3. Ouvrez la fiche d'un client sans commande : deux états vides s'affichent.
+
 ## Tests
 
-Service, hooks, mutations, pages et dialogue.
+| Fichier de test | Cas |
+|---|---|
+| `customers.service.test.ts` | 9 |
+| `useCustomerMutations.test.tsx` | 4 |
+| `useCustomers.test.tsx` | 7 |
+| `CustomerFormDialog.test.tsx` | 8 |
+| `CustomerDetailPage.test.tsx` | 9 |
+| `CustomersPage.test.tsx` | 7 |
