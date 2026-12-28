@@ -201,10 +201,14 @@ describe('ProfilePage -- edit dialog', () => {
 
 describe('ProfilePage -- submit button', () => {
   it('disables the submit button while the mutation is in flight', async () => {
-    // Delay the response to observe the isPending state before it resolves
+    // hold the response until the pending state has been checked
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(
       http.put(`${BASE}/users/1`, async () => {
-        await new Promise((resolve) => setTimeout(resolve, 50))
+        await gate
         return HttpResponse.json(ok(UPDATED_USER))
       }),
     )
@@ -215,7 +219,8 @@ describe('ProfilePage -- submit button', () => {
     })
     await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
     // The button text changes to "Saving..." and becomes disabled while isPending
-    expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: /saving/i })).toBeDisabled()
+    release()
   })
 })
 
