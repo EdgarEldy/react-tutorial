@@ -17,6 +17,43 @@ intercepte les requêtes.
 
 La configuration est dans `vite.config.ts` (`jsdom`, variables globales) et `src/test/setup.ts`.
 
+## Anatomie d'un test
+
+MSW joue le rôle du backend. Cet extrait vérifie que la lecture des catégories est publique et que
+l'enveloppe est retirée :
+
+```ts
+const server = setupServer()
+beforeAll(() => server.listen())
+afterEach(() => server.resetHandlers())
+afterAll(() => server.close())
+
+it('forwards pagination params and returns the unwrapped page', async () => {
+  let authorization: string | null = null
+  server.use(
+    http.get('/api/v1/categories', ({ request }) => {
+      authorization = request.headers.get('authorization')
+      return HttpResponse.json(ok(categoriesPage()))
+    }),
+  )
+
+  const result = await getCategories({ page: 1, size: 20 })
+
+  expect(authorization).toBeNull()                       // aucun jeton envoyé
+  expect(result.content[0].category_name).toBe('Electronics')
+})
+```
+
+Version abrégée de `categories.service.test.ts`, où `ok` et `categoriesPage` fabriquent les réponses.
+
+## Lancer une partie des tests
+
+```bash
+npx vitest run src/features/orders          # un dossier
+npx vitest run -t "returns the unwrapped"   # par nom de test
+npm run test:coverage                       # avec la couverture
+```
+
 ## Intégration continue
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) s'exécute à chaque *push* et sur les pull
