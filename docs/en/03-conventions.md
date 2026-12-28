@@ -14,6 +14,51 @@
 - **Visible text** (labels, validation messages) is in English.
 - **Imports**: the `@/` alias points to `src/`.
 
+## Good and bad examples
+
+A component does not talk to Axios:
+
+```ts
+// avoid, inside a component
+const res = await api.get('/categories')
+
+// do: use the hook, which uses the service
+const { data } = useCategories(params)
+```
+
+A service does not touch the interface:
+
+```ts
+// avoid, inside a service
+toast.success('Category created')
+
+// do: react in the page or dialog
+createMutation.mutate(values, { onSuccess: handleClose })
+```
+
+A comment explains why:
+
+```ts
+// avoid: repeats the code
+// calls resetPage
+resetPage()
+
+// do: gives the reason
+// a new filter may have fewer pages than the current one
+resetPage()
+```
+
+## Naming
+
+| Item | Convention | Example |
+|---|---|---|
+| Component, page | `PascalCase` | `CategoryFormDialog.tsx` |
+| Hook | `use` + `PascalCase` | `useCategories.ts` |
+| Service | `<name>.service.ts` | `categories.service.ts` |
+| Cache keys | `<name>Keys` | `categoriesKeys` |
+| JSON fields | `snake_case` | `category_name` |
+| Test | next to the file, `.test` suffix | `jwt.test.ts` |
+
 ## Example: adding a feature
 
 1. Write the types in `features/<name>/types/` from the contract.
