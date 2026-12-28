@@ -8,7 +8,7 @@ Gaps found between the intent and the current code. They make good exercises.
 
 | Topic | Finding | Direction |
 |---|---|---|
-| Profile after a reload | `app/index.tsx` restores the token without calling `GET /auth/me`. `currentUser` stays empty: `/profile` shows "Loading profile..." forever, the top bar has no name, and an administrator is no longer protected from acting on their own row | Call `getCurrentUser` after `setToken` |
+| Profile after a reload | `app/index.tsx` restores the token without calling `GET /auth/me`. `currentUser` stays empty: `/profile` shows "Loading profile..." forever, the top bar has no name, and an administrator is no longer protected from acting on their own row | Call `getCurrentUser` after `setToken`, as commit `6052ee0` of `feature/auth` did; it is missing from the current code |
 | Cache settings | `setDefaultOptions` in `app/index.tsx` **replaces** all options: the 60 s `staleTime` and `retry: 1` from `queryClient.ts` are lost | Keep all options in `queryClient.ts` |
 | Errors on account forms | Login, registration, activation and reset define their own `onError`, which replaces the global toast: a network or server failure shows nothing | Handle `SERVER` and `NETWORK` in those pages |
 | Profile editing | The page uses `PUT /users/{id}`, listed as `ADMIN` only in the specification: a regular user may get a 403 | Confirm with the backend |
