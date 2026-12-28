@@ -17,10 +17,12 @@
  */
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { RouterProvider } from 'react-router-dom'
 import { queryClient } from '@/lib/queryClient'
+import { getCurrentUser } from '@/features/auth/api/auth.service'
+import { useAuthStore } from '@/stores/auth.store'
 import { router } from './router'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
@@ -30,6 +32,19 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
  * @returns Fully configured application tree
  */
 export function App(): JSX.Element {
+  useEffect(() => {
+    const { token, setCurrentUser } = useAuthStore.getState()
+    if (!token) return
+    // the token carries the rights, the profile still has to be fetched after a reload
+    getCurrentUser()
+      .then((user) => {
+        // ignore a late answer when the session changed in the meantime
+        if (useAuthStore.getState().token === token) setCurrentUser(user)
+      })
+      // a 401 is handled by the interceptor, other failures leave the profile empty
+      .catch(() => undefined)
+  }, [])
+
   return (
     // QueryClientProvider makes `queryClient` available to every useQuery and
     // useMutation hook in the tree via React Context.
