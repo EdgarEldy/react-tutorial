@@ -128,7 +128,6 @@ nginx serves the app at `http://localhost:3000`. The `spring-boot-tutorial:lates
 | Errors on lists (500, 502 or "Unable to connect") | Backend stopped | Start it on port 8080 |
 | Port 5173 busy | Another Vite server is running | Stop it, or use the offered port |
 | `EBADENGINE` during install | Node.js too old | Use Node.js 24 |
-| Back to `/login` after a reload | Known session restore defect | Sign in again; see [known limitations](14-known-limitations.md) |
 | Back to `/login` while using the app | Token expired or rejected | Sign in again |
 | No activation email | Mail not configured on the backend | Check the backend configuration |
 | No "Admin" menu | The account lacks the `ADMIN` role | Assign the role, then sign in again |
