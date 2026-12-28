@@ -31,6 +31,6 @@ Cette page décrit les écarts relevés entre l'intention et le code actuel. Ce 
 
 ## État des tests selon la branche
 
-Sur `feature/docs`, telle qu'elle a été examinée, 8 tests des pages utilisateurs, rôles et permissions
-échouent (516 réussissent) : ils n'ouvrent pas le menu « kebab » avant de chercher les actions. La branche
-`develop` contient des commits qui corrigent ces tests et passent la CI à Node.js 24.
+Sur `develop`, les 524 tests, le lint et le build passent. Les branches plus anciennes, notamment celles
+créées avant les correctifs des menus « kebab », peuvent présenter des échecs sur les pages utilisateurs,
+rôles et permissions.
