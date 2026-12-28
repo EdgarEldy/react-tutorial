@@ -46,7 +46,7 @@ const registerSchema = z
     last_name: z.string().min(1, 'Last name is required'),
     // 3-50 chars per the API validation rules
     username: z.string().min(3, 'Username must be at least 3 characters').max(50, 'Username too long'),
-    email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+    email: z.string().min(1, 'Email is required').check(z.email('Enter a valid email address')),
     password: z.string().min(1, 'Password is required'),
     confirm_password: z.string().min(1, 'Please confirm your password'),
   })
