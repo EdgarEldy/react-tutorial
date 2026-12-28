@@ -44,7 +44,7 @@ utilisateur. L'icône de notifications est décorative.
 ### La restauration de session
 
 Au démarrage, `App` lit le jeton dans `localStorage` (clé `token`). S'il est absent, rien ne se passe ;
-s'il est invalide ou expiré, il est effacé ; sinon le store est reconstruit avec `setToken`.
+s'il est invalide ou expiré, il est effacé ; sinon le store est reconstruit avec `setToken`. Cette restauration arrive trop tard pour les pages protégées : voir les [limites connues](14-known-limitations.md).
 
 ### La gestion globale des mutations
 
