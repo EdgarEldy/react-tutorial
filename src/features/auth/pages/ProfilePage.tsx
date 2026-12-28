@@ -53,10 +53,8 @@ const editProfileSchema = z.object({
   username: z
     .string()
     .min(3, 'Username must be at least 3 characters')
-    .max(50, 'Username too long')
-    .optional()
-    .or(z.literal('')),
-  email: z.string().email('Enter a valid email address').optional().or(z.literal('')),
+    .max(50, 'Username too long'),
+  email: z.string().min(1, 'Email is required').check(z.email('Enter a valid email address')),
 })
 
 type EditProfileFormValues = z.infer<typeof editProfileSchema>
@@ -109,7 +107,8 @@ export function ProfilePage(): JSX.Element {
         })
         return
       }
-      // SERVER and NETWORK handled globally
+      // 403, server and network failures keep the dialog open with their message
+      setServerError(error.message)
     },
   })
 
