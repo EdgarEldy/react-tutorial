@@ -60,6 +60,45 @@ features/products/
 - Le prix est affiché avec `formatMoney`.
 - Le nom de la catégorie vient de la réponse du produit (`category_name`), sans requête supplémentaire.
 
+## Extrait commenté : retarder la recherche
+
+```ts
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    setProductName(searchInput.trim() || undefined)
+    resetPage()
+  }, 300)
+  return () => window.clearTimeout(timer)  // annule si l'on tape encore
+}, [searchInput, resetPage])
+```
+
+## Extrait commenté : ne pas envoyer les filtres vides
+
+```ts
+if (params.categoryId) query.categoryId = params.categoryId
+if (params.productName?.trim()) query.productName = params.productName.trim()
+if (params.minPrice) query.minPrice = params.minPrice
+```
+
+## Ce que l'on apprend
+
+- Le filtrage côté serveur : les filtres font partie de la clé de cache.
+- Deux valeurs pour une saisie : la frappe (`searchInput`) et la recherche appliquée (`productName`).
+- La concurrence optimiste et la réponse 409.
+
+## Essayer
+
+1. Tapez un nom rapidement : une seule requête part après la pause (onglet Réseau).
+2. Combinez catégorie et prix, puis revenez à « All categories ».
+3. Modifiez le même produit dans deux onglets : le second enregistrement doit proposer **Reload** si le backend détecte le conflit.
+
 ## Tests
 
-Paramètres de filtre, omission des valeurs vides, validation, conflit 409 et états des pages.
+| Fichier de test | Cas |
+|---|---|
+| `products.service.test.ts` | 8 |
+| `useProductMutations.test.tsx` | 4 |
+| `useProducts.test.tsx` | 5 |
+| `ProductFormDialog.test.tsx` | 6 |
+| `ProductDetailPage.test.tsx` | 7 |
+| `ProductsPage.test.tsx` | 8 |
