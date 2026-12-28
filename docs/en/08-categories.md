@@ -50,6 +50,38 @@ features/categories/
 `useQuery` with a cache key, `enabled`, `useMutation` with invalidation, the three page states and
 conditional rendering with `<HasRole>`.
 
+## Code excerpt: one dialog, two modes
+
+```ts
+const isEditMode = category !== null
+
+useEffect(() => {
+  form.reset({ category_name: category?.category_name ?? '' })
+}, [category, form])
+```
+
+`form.reset` reloads the form whenever the selected category changes.
+
+## What you learn
+
+- The difference between `null` (create), an object (edit) and `undefined` (dialog closed) in the page.
+- The `enabled` option, to skip a request with an invalid id.
+- Invalidating the `['categories']` root key.
+
+## Try it
+
+1. As an administrator, create "Books": the list updates without reloading.
+2. Try a name made of spaces only: validation refuses it.
+3. Delete a category that has products: a toast shows the refusal.
+4. Open `/categories/abc`: the "Category not found" page appears.
+
 ## Tests
 
-Service, hooks, mutations, both pages and the dialog.
+| Test file | Cases |
+|---|---|
+| `categories.service.test.ts` | 8 |
+| `useCategories.test.tsx` | 5 |
+| `useCategoryMutations.test.tsx` | 5 |
+| `CategoryFormDialog.test.tsx` | 7 |
+| `CategoriesPage.test.tsx` | 7 |
+| `CategoryDetailPage.test.tsx` | 7 |
