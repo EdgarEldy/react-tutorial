@@ -60,7 +60,58 @@ features/permissions/  api, dialogs (PermissionForm), pages/PermissionsPage
 `@radix-ui/react-dropdown-menu` : les actions de ligne sont regroupées dans un menu « kebab », motif
 repris ensuite par toutes les fonctionnalités.
 
+## Extrait commenté : calculer la différence
+
+```ts
+const original = new Set(user?.roles.map((r) => r.id) ?? [])
+for (const id of checkedIds) {
+  if (!original.has(id)) add.push(id)
+}
+for (const id of original) {
+  if (!checkedIds.has(id)) remove.push(id)
+}
+```
+
+## Extrait commenté : se protéger de soi-même
+
+```tsx
+const isSelf = user.id === currentUser?.id
+<DropdownMenuItem disabled={isSelf}>Delete</DropdownMenuItem>
+```
+
+Cette protection dépend de `currentUser` : voir les [limites connues](14-known-limitations.md). Le backend
+reste le dernier rempart (422 si l'on verrouille son propre compte).
+
+## Ce que l'on apprend
+
+- Les relations « plusieurs à plusieurs » et leur édition par cases à cocher.
+- Réinitialiser l'état d'un composant avec la propriété `key`.
+- `setQueryData` pour mettre à jour le détail d'un utilisateur avec la réponse du serveur.
+
+## Essayer
+
+1. Créez un rôle, puis une permission `REPORT:READ`, et attribuez-la au rôle.
+2. Tentez de supprimer cette permission : le backend refuse et le message s'affiche sous la ligne.
+3. Ouvrez le menu de votre propre ligne : « Lock » et « Delete » sont désactivés.
+
 ## Tests
 
-Services, hooks, pages et dialogues des trois domaines, dont la protection de son propre compte et
-l'affichage des erreurs 422.
+| Fichier de test | Cas |
+|---|---|
+| `permissions.service.test.ts` | 9 |
+| `usePermissionMutations.test.tsx` | 4 |
+| `usePermissions.test.tsx` | 5 |
+| `PermissionFormDialog.test.tsx` | 13 |
+| `PermissionsPage.test.tsx` | 8 |
+| `roles.service.test.ts` | 13 |
+| `useRoleMutations.test.tsx` | 8 |
+| `useRoles.test.tsx` | 5 |
+| `ManagePermissionsDialog.test.tsx` | 11 |
+| `RoleFormDialog.test.tsx` | 14 |
+| `RolesPage.test.tsx` | 9 |
+| `useUserMutations.test.tsx` | 9 |
+| `useUsers.test.tsx` | 6 |
+| `users.service.test.ts` | 15 |
+| `EditUserDialog.test.tsx` | 9 |
+| `ManageRolesDialog.test.tsx` | 9 |
+| `UsersPage.test.tsx` | 12 |
