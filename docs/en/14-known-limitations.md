@@ -31,6 +31,5 @@ Gaps found between the intent and the current code. They make good exercises.
 
 ## Test status per branch
 
-On `feature/docs`, as examined, 8 tests of the users, roles and permissions pages fail (516 pass): they do
-not open the kebab menu before looking for the actions. The `develop` branch has commits that fix these
-tests and move CI to Node.js 24.
+On `develop`, all 524 tests, lint and build pass. Older branches, in particular those created before the
+kebab menu fixes, may show failures in the users, roles and permissions pages.
