@@ -13,7 +13,7 @@
 | `/login` | `POST /auth/login`, puis `GET /auth/me` | Sur 401, le message du backend s'affiche dans le formulaire. Sinon retour à `returnUrl` ou `/` |
 | `/register` | `POST /auth/register` | Les deux mots de passe doivent correspondre ; puis écran « Check your email » |
 | `/activate-account` | `POST /auth/activate-account` | E-mail et code à 6 chiffres reçu par e-mail |
-| `/forgot-password` | `POST /auth/forgot-password` | Toujours la même confirmation, pour ne pas révéler quels comptes existent |
+| `/forgot-password` | `POST /auth/forgot-password` | Même confirmation que le compte existe ou non ; une panne serveur ou réseau est signalée |
 | `/reset-password?token=…` | `POST /auth/reset-password` | Sans jeton dans l'URL, la page indique un lien invalide |
 | `/profile` | `PUT /users/{id}` | Informations, rôles, permissions et dialogue de modification |
 
@@ -121,7 +121,3 @@ onSuccess: async (data) => {
 | `RegisterPage.test.tsx` | 14 |
 | `ResetPasswordPage.test.tsx` | 13 |
 | `auth.store.test.ts` | 20 |
-
-## Voir aussi
-
-[Limites connues](14-known-limitations.md) : profil après rechargement et erreurs réseau sur ces formulaires.
