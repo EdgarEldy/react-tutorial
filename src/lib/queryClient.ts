@@ -15,6 +15,7 @@
 
 import { QueryClient } from '@tanstack/react-query'
 import { toast } from '@/lib/toast'
+import { useAuthStore } from '@/stores/auth.store'
 import type { AppError } from '@/types/api'
 
 /**
@@ -52,4 +53,9 @@ export const queryClient = new QueryClient({
       },
     },
   },
+})
+
+// cached data belongs to the session that fetched it, so drop it when that token goes away
+useAuthStore.subscribe((state, previous) => {
+  if (previous.token && state.token !== previous.token) queryClient.clear()
 })
