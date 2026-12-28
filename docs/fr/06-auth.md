@@ -70,9 +70,57 @@ Ajouts partagés : `form.tsx`, `input.tsx`, `select.tsx`, `password-input.tsx` (
 | `confirm_password` | Identique au mot de passe |
 | `activation_code` | Exactement 6 chiffres |
 
+## Extrait commenté : la connexion
+
+```ts
+onSuccess: async (data) => {
+  setAuthError(null)
+  setToken(data.access_token)          // rôles et permissions lus dans le jeton
+  try {
+    const user = await getCurrentUser() // profil affiché dans la barre supérieure
+    setCurrentUser(user)
+  } catch {
+    // la connexion reste valable même si le profil ne se charge pas
+  }
+  const returnUrl = searchParams.get('returnUrl') ?? '/'
+  navigate(returnUrl, { replace: true })
+}
+```
+
+## Extrait commenté : comparer deux champs avec Zod
+
+```ts
+.refine((data) => data.password === data.confirm_password, {
+  message: 'Passwords do not match',
+  path: ['confirm_password'],   // le message s'affiche sous le second champ
+})
+```
+
+## Ce que l'on apprend
+
+- Un JWT se lit côté navigateur, mais ne s'y vérifie pas.
+- Un store Zustand est utilisable hors des composants (`useAuthStore.getState()`), par exemple dans un intercepteur.
+- `setError` de React Hook Form replace les erreurs du backend sur les bons champs.
+- Une réponse volontairement neutre protège contre l'énumération des comptes.
+
+## Essayer
+
+1. Inscrivez-vous avec deux mots de passe différents : le formulaire bloque sans appeler l'API.
+2. Connectez-vous avec un mauvais mot de passe : le message apparaît dans le formulaire.
+3. Demandez une réinitialisation pour une adresse inconnue : la confirmation est identique.
+
 ## Tests
 
-Store d'authentification, service, et chacune des pages (validation, succès, erreurs).
+| Fichier de test | Cas |
+|---|---|
+| `auth.service.test.ts` | 10 |
+| `ActivateAccountPage.test.tsx` | 11 |
+| `ForgotPasswordPage.test.tsx` | 10 |
+| `LoginPage.test.tsx` | 12 |
+| `ProfilePage.test.tsx` | 17 |
+| `RegisterPage.test.tsx` | 14 |
+| `ResetPasswordPage.test.tsx` | 13 |
+| `auth.store.test.ts` | 20 |
 
 ## Voir aussi
 
