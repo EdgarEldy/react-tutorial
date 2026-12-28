@@ -59,6 +59,45 @@ features/products/
 - Prices are displayed with `formatMoney`.
 - The category name comes from the product response (`category_name`), with no extra request.
 
+## Code excerpt: delaying the search
+
+```ts
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    setProductName(searchInput.trim() || undefined)
+    resetPage()
+  }, 300)
+  return () => window.clearTimeout(timer)  // cancelled if you keep typing
+}, [searchInput, resetPage])
+```
+
+## Code excerpt: not sending empty filters
+
+```ts
+if (params.categoryId) query.categoryId = params.categoryId
+if (params.productName?.trim()) query.productName = params.productName.trim()
+if (params.minPrice) query.minPrice = params.minPrice
+```
+
+## What you learn
+
+- Server-side filtering: filters are part of the cache key.
+- Two values for one field: what is typed (`searchInput`) and the applied search (`productName`).
+- Optimistic concurrency and the 409 response.
+
+## Try it
+
+1. Type a name quickly: a single request leaves after the pause (Network tab).
+2. Combine category and price, then go back to "All categories".
+3. Edit the same product in two tabs: the second save should offer **Reload** if the backend detects the conflict.
+
 ## Tests
 
-Filter parameters, omitted empty values, validation, 409 conflict and page states.
+| Test file | Cases |
+|---|---|
+| `products.service.test.ts` | 8 |
+| `useProductMutations.test.tsx` | 4 |
+| `useProducts.test.tsx` | 5 |
+| `ProductFormDialog.test.tsx` | 6 |
+| `ProductDetailPage.test.tsx` | 7 |
+| `ProductsPage.test.tsx` | 8 |
