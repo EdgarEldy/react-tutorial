@@ -70,13 +70,8 @@ export function ActivateAccountPage(): JSX.Element {
       navigate('/login', { replace: true })
     },
     onError: (error: AppError) => {
-      setServerError(null)
-      if (error.kind === 'VALIDATION') {
-        // 400: the activation code is invalid or expired; show backend message inline.
-        setServerError(error.message)
-        return
-      }
-      // SERVER and NETWORK handled globally
+      // invalid or expired code, server and network failures are all shown below the form
+      setServerError(error.message)
     },
   })
 
