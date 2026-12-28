@@ -38,8 +38,8 @@ import type { AppError } from '@/types/api'
 
 /** Zod schema: both fields are optional but must be valid when provided. */
 const schema = z.object({
-  username: z.string().min(3, 'Username must be at least 3 characters').max(50).optional().or(z.literal('')),
-  email: z.email('Must be a valid email').optional().or(z.literal('')),
+  username: z.string().min(3, 'Username must be at least 3 characters').max(50),
+  email: z.string().min(1, 'Email is required').check(z.email('Must be a valid email')),
 })
 
 type FormValues = z.infer<typeof schema>
