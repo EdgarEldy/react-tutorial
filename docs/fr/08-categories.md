@@ -50,6 +50,38 @@ features/categories/
 `useQuery` avec clé de cache, `enabled`, `useMutation` avec invalidation, les trois états d'une page et le
 masquage conditionnel avec `<HasRole>`.
 
+## Extrait commenté : un dialogue, deux modes
+
+```ts
+const isEditMode = category !== null
+
+useEffect(() => {
+  form.reset({ category_name: category?.category_name ?? '' })
+}, [category, form])
+```
+
+`form.reset` recharge le formulaire chaque fois que la catégorie choisie change.
+
+## Ce que l'on apprend
+
+- La différence entre `null` (créer), un objet (modifier) et `undefined` (dialogue fermé) dans la page.
+- Le paramètre `enabled` pour ne pas lancer une requête avec un identifiant invalide.
+- L'invalidation de la clé racine `['categories']`.
+
+## Essayer
+
+1. En tant qu'administrateur, créez « Books » : la liste se met à jour sans rechargement.
+2. Essayez un nom composé seulement d'espaces : la validation refuse.
+3. Supprimez une catégorie contenant des produits : un toast affiche le refus.
+4. Ouvrez `/categories/abc` : la page « Category not found » s'affiche.
+
 ## Tests
 
-Service, hooks, mutations, les deux pages et le dialogue.
+| Fichier de test | Cas |
+|---|---|
+| `categories.service.test.ts` | 8 |
+| `useCategories.test.tsx` | 5 |
+| `useCategoryMutations.test.tsx` | 5 |
+| `CategoryFormDialog.test.tsx` | 7 |
+| `CategoriesPage.test.tsx` | 7 |
+| `CategoryDetailPage.test.tsx` | 7 |
