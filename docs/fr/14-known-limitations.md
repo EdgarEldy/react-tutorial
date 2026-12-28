@@ -8,7 +8,7 @@ Cette page décrit les écarts relevés entre l'intention et le code actuel. Ce 
 
 | Sujet | Constat | Piste |
 |---|---|---|
-| Profil après rechargement | `app/index.tsx` restaure le jeton sans appeler `GET /auth/me`. `currentUser` reste vide : `/profile` affiche « Loading profile... » sans fin, la barre supérieure n'a pas de nom, et un administrateur n'est plus protégé contre les actions sur sa propre ligne | Appeler `getCurrentUser` après `setToken` |
+| Profil après rechargement | `app/index.tsx` restaure le jeton sans appeler `GET /auth/me`. `currentUser` reste vide : `/profile` affiche « Loading profile... » sans fin, la barre supérieure n'a pas de nom, et un administrateur n'est plus protégé contre les actions sur sa propre ligne | Appeler `getCurrentUser` après `setToken`, comme le faisait le commit `6052ee0` de `feature/auth`, absent du code actuel |
 | Réglages du cache | `setDefaultOptions` dans `app/index.tsx` **remplace** toutes les options : `staleTime` de 60 s et `retry: 1` de `queryClient.ts` sont perdus | Regrouper toutes les options dans `queryClient.ts` |
 | Erreurs sur les formulaires de compte | Connexion, inscription, activation et réinitialisation définissent leur propre `onError`, qui remplace le toast global : une panne réseau ou serveur n'affiche rien | Traiter `SERVER` et `NETWORK` dans ces pages |
 | Modification du profil | La page utilise `PUT /users/{id}`, classé réservé à `ADMIN` dans la spécification : un utilisateur ordinaire risque un 403 | Vérifier avec le backend |
