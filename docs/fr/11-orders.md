@@ -74,6 +74,42 @@ features/orders/
 
 `product_id` et `customer_id` obligatoires ; `quantity` entière et strictement positive.
 
+## Extrait commenté : charger le panier seulement quand il sert
+
+```ts
+const cartQuery = useCart(open && !isEditMode)
+```
+
+## Extrait commenté : après la validation du panier
+
+```ts
+onSuccess: () => {
+  void queryClient.invalidateQueries({ queryKey: cartKeys.current }) // le panier est vidé
+  void queryClient.invalidateQueries({ queryKey: ordersKeys.all })   // la liste a une commande de plus
+}
+```
+
+## Ce que l'on apprend
+
+- Deux schémas Zod et deux formulaires dans un même dialogue (création et modification).
+- Une mutation qui invalide plusieurs caches.
+- La différence entre une estimation affichée et le montant calculé par le serveur.
+
+## Essayer
+
+1. Ajoutez deux produits au panier, retirez-en un, puis validez.
+2. Fermez le dialogue avant de valider, rouvrez-le : le panier est conservé par le backend.
+3. Passez la commande à « confirmed » depuis le menu : le badge change de couleur.
+
 ## Tests
 
-Services du panier et des commandes, hooks, dialogue en deux étapes et pages.
+| Fichier de test | Cas |
+|---|---|
+| `cart.service.test.ts` | 6 |
+| `orders.service.test.ts` | 8 |
+| `useCart.test.tsx` | 3 |
+| `useOrderMutations.test.tsx` | 6 |
+| `useOrders.test.tsx` | 5 |
+| `OrderFormDialog.test.tsx` | 6 |
+| `OrderDetailPage.test.tsx` | 5 |
+| `OrdersPage.test.tsx` | 6 |
