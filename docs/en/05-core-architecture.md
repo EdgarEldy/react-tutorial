@@ -50,9 +50,55 @@ it is invalid or expired, it is removed; otherwise the store is rebuilt with `se
 `FORBIDDEN`, `SERVER` and `NETWORK` errors raise a toast. `CONFLICT` and `BUSINESS_RULE` are handled where
 the action happened.
 
+## Code excerpt: one error shape
+
+```ts
+export function mapStatusToKind(status: number): ErrorKind {
+  if (status === 0) return 'NETWORK'
+  if (status === 400) return 'VALIDATION'
+  if (status === 401) return 'UNAUTHENTICATED'
+  // ... 403, 404, 409, 422
+  return 'SERVER'
+}
+```
+
+Screens never read an HTTP code: they test `error.kind`. If the backend changes its error format, a single
+file changes.
+
+## Code excerpt: a guard route
+
+```tsx
+export function RoleRoute({ role }: RoleRouteProps): JSX.Element {
+  const hasRole = useHasRole(role)
+  if (!hasRole) {
+    return <Navigate to="/" replace />
+  }
+  return <Outlet />
+}
+```
+
+The route has no path: it wraps its children. `replace` stops the Back button from returning to the
+forbidden page.
+
+## Try it
+
+1. Run the app and toggle the theme: the choice survives a reload.
+2. Open `/anything-else`: the 404 page appears.
+3. While signed out, open `/customers`: you land on `/login?returnUrl=%2Fcustomers`.
+
 ## Tests
 
-`errorMapper`, `jwt`, Axios interceptors, then the guards and access hooks.
+| Test file | Cases |
+|---|---|
+| `HasPermission.test.tsx` | 8 |
+| `HasRole.test.tsx` | 10 |
+| `ProtectedRoute.test.tsx` | 6 |
+| `RoleRoute.test.tsx` | 6 |
+| `useHasPermission.test.ts` | 5 |
+| `useHasRole.test.ts` | 5 |
+| `axios.test.ts` | 7 |
+| `errorMapper.test.ts` | 21 |
+| `jwt.test.ts` | 18 |
 
 ## Takeaway
 
