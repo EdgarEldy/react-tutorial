@@ -22,7 +22,7 @@
  */
 
 import { create } from 'zustand'
-import { decodeJwt } from '@/lib/jwt'
+import { decodeJwt, isTokenValid } from '@/lib/jwt'
 import type { JwtClaims } from '@/lib/jwt'
 import type { RoleResponse } from '@/types/api'
 
@@ -115,13 +115,37 @@ const emptyState = {
  * decoupled from the store implementation. Direct usage of useAuthStore is
  * fine in hooks and non-React contexts (e.g. the Axios interceptor).
  */
+/**
+ * Reads the stored JWT synchronously so protected routes see the session on their first render.
+ *
+ * @returns The store state for a still valid token, otherwise the signed-out state
+ */
+function restoreState() {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (!token) return emptyState
+  const claims = decodeJwt(token)
+  if (!claims || !isTokenValid(claims)) {
+    localStorage.removeItem(TOKEN_KEY)
+    return emptyState
+  }
+  const roles = claims.roles ?? []
+  return {
+    ...emptyState,
+    token,
+    claims,
+    roles,
+    permissions: claims.permissions ?? [],
+    isAuthenticated: true,
+    isAdmin: roles.includes('ADMIN'),
+  }
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
-  ...emptyState,
+  ...restoreState(),
 
   setToken: (token: string) => {
     // Persist to localStorage so the session survives a page refresh.
-    // The app bootstrap (src/app/index.tsx) reads this key on mount and
-    // calls setToken() to restore the session.
+    // restoreState() reads this key when the store is created.
     localStorage.setItem(TOKEN_KEY, token)
 
     // Decode the JWT payload WITHOUT verifying the signature.

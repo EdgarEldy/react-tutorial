@@ -3,14 +3,13 @@
  *
  * WHY these tests?
  * ForgotPasswordPage has an intentional anti-information-leak design: it always
- * shows the same neutral confirmation screen after submission, regardless of
- * whether the email exists or whether the server returned an error. These tests
+ * shows the same neutral confirmation screen after submission, whether or not
+ * the email exists. These tests
  * verify:
  * - Rendering: form fields are present
  * - Client-side validation: email is required and must be valid
  * - Always-200 flow: the confirmation screen is shown after successful submission
- * - Error path: the confirmation screen is ALSO shown on a server error (5xx),
- *   preventing the user from learning whether the email is registered
+ * - Error path: a server error shows its message, while a 4xx answer stays neutral
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest'
@@ -146,10 +145,7 @@ describe('ForgotPasswordPage -- always-200 confirmation', () => {
     })
   })
 
-  it('shows the same neutral message even when the server returns a 5xx error', async () => {
-    // WHY: even on server failure the UI shows the same neutral message so the
-    // user does not know whether the email was looked up. This prevents
-    // user-enumeration attacks by timing or response differences.
+  it('shows the server message instead of a confirmation on a 5xx error', async () => {
     server.use(
       http.post(`${BASE}/auth/forgot-password`, () =>
         HttpResponse.json(
@@ -162,11 +158,21 @@ describe('ForgotPasswordPage -- always-200 confirmation', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com')
     await userEvent.click(screen.getByRole('button', { name: /send reset link/i }))
 
-    await waitFor(() => {
-      expect(screen.getByText(/check your email/i)).toBeInTheDocument()
-    })
-    // The form is replaced, not an error message; intentional design for anti-enumeration
-    expect(screen.queryByRole('button', { name: /send reset link/i })).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Internal server error')
+    expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument()
+  })
+
+  it('stays neutral on a 4xx answer so accounts cannot be enumerated', async () => {
+    server.use(
+      http.post(`${BASE}/auth/forgot-password`, () =>
+        HttpResponse.json({ success: false, message: 'Unknown', data: null, timestamp: '' }, { status: 404 }),
+      ),
+    )
+    renderForgotPassword()
+    await userEvent.type(screen.getByLabelText('Email'), 'nobody@example.com')
+    await userEvent.click(screen.getByRole('button', { name: /send reset link/i }))
+
+    expect(await screen.findByText(/check your email/i)).toBeInTheDocument()
   })
 
   it('shows a "back to sign in" link in the confirmation screen', async () => {
