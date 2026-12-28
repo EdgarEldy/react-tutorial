@@ -47,7 +47,7 @@ const schema = z.object({
     .trim()
     .min(1, 'Product name is required'),
   unit_price: z
-    .number()
+    .number({ error: 'Unit price is required' })
     .positive('Unit price must be greater than 0'),
   description: z.string().trim().optional(),
   category_id: z
@@ -167,7 +167,8 @@ export function ProductFormDialog({
       category_id: values.category_id,
       product_name: values.product_name,
       unit_price: values.unit_price,
-      ...(values.description ? { description: values.description } : {}),
+      // an update sends the empty string so a cleared description is really removed
+      ...(values.description || isEditMode ? { description: values.description ?? '' } : {}),
     }
 
     if (isEditMode && product) {
@@ -221,10 +222,10 @@ export function ProductFormDialog({
                       type="number"
                       min="0"
                       step="0.01"
-                      value={typeof field.value === 'number' ? field.value : ''}
+                      value={Number.isNaN(field.value) ? '' : field.value}
                       onChange={(event) => {
                         const value = event.target.value
-                        field.onChange(value === '' ? 0 : Number(value))
+                        field.onChange(value === '' ? Number.NaN : Number(value))
                       }}
                     />
                   </FormControl>
