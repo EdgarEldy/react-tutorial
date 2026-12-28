@@ -53,7 +53,7 @@ features/auth/
 └── auth.routes.tsx         Public and protected routes
 ```
 
-Shared additions: `form.tsx`, `input.tsx`, `password-input.tsx` (show / hide), `label`, `badge`,
+Shared additions: `form.tsx`, `input.tsx`, `select.tsx`, `password-input.tsx` (show / hide), `label`, `badge`,
 `separator`.
 
 ## Dependencies introduced
