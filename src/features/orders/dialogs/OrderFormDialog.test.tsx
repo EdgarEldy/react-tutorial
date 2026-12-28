@@ -222,3 +222,26 @@ describe('OrderFormDialog -- edit flow', () => {
     expect(putCalled).toBe(false)
   })
 })
+
+describe('OrderFormDialog -- editing safeguards', () => {
+  it('forgets cancelled edits', async () => {
+    mockCustomersAndProducts()
+    renderDialog(ORDER)
+    const quantity = screen.getByLabelText('Quantity')
+    await userEvent.clear(quantity)
+    await userEvent.type(quantity, '9')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.getByLabelText('Quantity')).toHaveValue(2)
+  })
+
+  it('does not allow saving an order with several items', () => {
+    mockCustomersAndProducts()
+    const item = { id: 1, product_id: 10, product_name: 'Laptop', unit_price: 125, quantity: 1, subtotal: 125 }
+
+    renderDialog({ ...ORDER, items: [item, { ...item, id: 2 }] })
+
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+  })
+})

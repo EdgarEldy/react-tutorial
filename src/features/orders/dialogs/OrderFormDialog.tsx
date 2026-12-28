@@ -49,7 +49,7 @@ const editOrderSchema = z.object({
   customer_id: z.number().int().positive('Customer is required'),
   product_id: z.number().int().positive('Product is required'),
   quantity: z
-    .number()
+    .number({ error: 'Quantity is required' })
     .int('Quantity must be a positive whole number')
     .positive('Quantity must be a positive whole number'),
 })
@@ -59,7 +59,7 @@ type EditOrderValues = z.infer<typeof editOrderSchema>
 const createOrderSchema = z.object({
   product_id: z.number().int().positive('Product is required'),
   quantity: z
-    .number()
+    .number({ error: 'Quantity is required' })
     .int('Quantity must be a positive whole number')
     .positive('Quantity must be a positive whole number'),
 })
@@ -140,6 +140,8 @@ export function OrderFormDialog({
     checkoutMutation.reset()
     updateMutation.reset()
     createForm.reset()
+    // back to the order values, so cancelled edits do not come back
+    editForm.reset()
     setCreateError('')
     setSavedOrder(null)
     onClose()
@@ -220,6 +222,8 @@ export function OrderFormDialog({
   const customers = customersQuery.data?.content ?? []
   const products = productsQuery.data?.content ?? []
   const cart = cartQuery.data
+  // an update carries a single product, which would drop the other lines of a larger order
+  const hasSeveralItems = (order?.items.length ?? 0) > 1
   const isPending =
     addCartMutation.isPending ||
     removeCartMutation.isPending ||
@@ -308,8 +312,8 @@ export function OrderFormDialog({
                         type="number"
                         min="1"
                         step="1"
-                        value={field.value}
-                        onChange={(event) => field.onChange(Number(event.target.value))}
+                        value={Number.isNaN(field.value) ? '' : field.value}
+                        onChange={(event) => field.onChange(event.target.value === '' ? Number.NaN : Number(event.target.value))}
                       />
                     </FormControl>
                     <FormMessage />
@@ -323,11 +327,17 @@ export function OrderFormDialog({
                 </p>
               )}
 
+              {hasSeveralItems && (
+                <p className="text-sm text-destructive" role="alert">
+                  Orders with several items cannot be edited here.
+                </p>
+              )}
+
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending || hasSeveralItems}>
                   {isPending ? 'Saving...' : 'Save changes'}
                 </Button>
               </DialogFooter>
@@ -389,8 +399,8 @@ export function OrderFormDialog({
                                 type="number"
                                 min="1"
                                 step="1"
-                                value={field.value}
-                                onChange={(event) => field.onChange(Number(event.target.value))}
+                                value={Number.isNaN(field.value) ? '' : field.value}
+                                onChange={(event) => field.onChange(event.target.value === '' ? Number.NaN : Number(event.target.value))}
                               />
                             </FormControl>
                             <FormMessage />
@@ -429,7 +439,7 @@ export function OrderFormDialog({
                                 size="sm"
                                 className="h-8 w-8 p-0"
                                 aria-label={`Remove ${item.product_name}`}
-                                onClick={() => removeCartMutation.mutate(item.id)}
+                                onClick={() => removeCartMutation.mutate(item.id, { onError: handleError })}
                                 disabled={isPending}
                               >
                                 <Trash2 className="h-4 w-4" />
