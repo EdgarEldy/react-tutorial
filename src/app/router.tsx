@@ -139,7 +139,8 @@ export const router = createBrowserRouter([
   // Public auth pages: no shell layout, full-page centered forms.
   // Routes defined in features/auth/auth.routes.tsx.
   // ---------------------------------------------------------------------------
-  ...getPublicAuthRoutes(),
+  // a pathless parent gives the authentication pages the same error screen
+  { errorElement: <RouteError />, children: getPublicAuthRoutes() },
 
   // ---------------------------------------------------------------------------
   // Shell routes: rendered inside the sidebar + toolbar layout
