@@ -38,7 +38,7 @@ import {
 // Zod schema
 // ---------------------------------------------------------------------------
 const activateSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().min(1, 'Email is required').check(z.email('Enter a valid email address')),
   // activation_code is exactly 6 numeric digits
   activation_code: z
     .string()
