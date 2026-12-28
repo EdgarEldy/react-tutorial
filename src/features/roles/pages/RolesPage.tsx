@@ -9,7 +9,7 @@
  * immediately see which role triggered the error and why.
  */
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { MoreHorizontal, Pencil, Shield, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { useRoles } from '../api/useRoles'
 import { useDeleteRole } from '../api/useRoleMutations'
 import { RoleFormDialog } from '../dialogs/RoleFormDialog'
@@ -71,6 +72,7 @@ export function RolesPage(): JSX.Element {
 
   const roles = data?.content ?? []
   const totalPages = data?.totalPages ?? 0
+  useClampPage(page, data?.totalPages, setPage)
 
   return (
     <div className="p-6">
@@ -110,7 +112,7 @@ export function RolesPage(): JSX.Element {
                 {roles.map((role) => {
                   const thisRowError = rowError?.id === role.id ? rowError.message : null
                   return (
-                    <>
+                    <Fragment key={role.id}>
                       <tr key={role.id} className="hover:bg-muted/30">
                         <td className="px-4 py-3 font-medium">{role.role_name}</td>
                         <td className="px-4 py-3 text-muted-foreground">
@@ -155,7 +157,7 @@ export function RolesPage(): JSX.Element {
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   )
                 })}
               </tbody>

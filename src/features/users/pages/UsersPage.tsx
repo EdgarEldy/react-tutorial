@@ -11,7 +11,7 @@
  * and data/empty, as required by the README conventions.
  */
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { MoreHorizontal, Pencil, Shield, Lock, Unlock, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/hooks/useAuth'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { useUsers } from '../api/useUsers'
 import { useDeleteUser, useLockUser, useUnlockUser } from '../api/useUserMutations'
 import { EditUserDialog } from '../dialogs/EditUserDialog'
@@ -43,7 +44,7 @@ import type { AppError } from '@/types/api'
  * @returns UsersPage component
  */
 export function UsersPage(): JSX.Element {
-  const { currentUser } = useAuth()
+  const { currentUser, claims } = useAuth()
   const { params, page, setPage } = usePagination({ defaultSize: 10 })
   const { data, isLoading, isError, error, refetch } = useUsers(params)
 
@@ -92,6 +93,7 @@ export function UsersPage(): JSX.Element {
 
   const users = data?.content ?? []
   const totalPages = data?.totalPages ?? 0
+  useClampPage(page, data?.totalPages, setPage)
 
   return (
     <div className="p-6">
@@ -129,11 +131,13 @@ export function UsersPage(): JSX.Element {
               <tbody className="divide-y">
                 {users.map((user) => {
                   // Check if this row belongs to the currently authenticated admin
-                  const isSelf = user.id === currentUser?.id
+                  // the token subject still identifies the admin while the profile is loading
+                  const isSelf =
+                    user.id === currentUser?.id || user.username === claims?.sub || user.email === claims?.sub
                   const thisRowError = rowError?.id === user.id ? rowError.message : null
 
                   return (
-                    <>
+                    <Fragment key={user.id}>
                       <tr key={user.id} className="hover:bg-muted/30">
                         <td className="px-4 py-3 font-medium">{user.username}</td>
                         <td className="px-4 py-3 text-muted-foreground">{user.email}</td>
@@ -202,7 +206,7 @@ export function UsersPage(): JSX.Element {
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   )
                 })}
               </tbody>

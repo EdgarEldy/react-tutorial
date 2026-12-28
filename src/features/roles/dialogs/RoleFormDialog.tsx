@@ -35,7 +35,7 @@ import type { AppError } from '@/types/api'
 
 /** Zod schema: role_name is required and must not be blank. */
 const schema = z.object({
-  role_name: z.string().min(1, 'Role name is required'),
+  role_name: z.string().trim().min(1, 'Role name is required'),
 })
 
 type FormValues = z.infer<typeof schema>

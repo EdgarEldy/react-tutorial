@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select'
 import { useAllCategories } from '@/features/categories/api/useCategories'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { formatMoney } from '@/lib/utils'
 import { toast } from '@/lib/toast'
 import type { AppError } from '@/types/api'
@@ -108,6 +109,7 @@ export function ProductsPage(): JSX.Element {
 
   const products = productQuery.data?.content ?? []
   const totalPages = productQuery.data?.totalPages ?? 0
+  useClampPage(page, productQuery.data?.totalPages, setPage)
 
   return (
     <div className="p-6">

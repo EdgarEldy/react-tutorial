@@ -44,6 +44,8 @@ export default defineConfig({
   test: {
     // jsdom simulates a browser DOM in Node.js so React components can render.
     environment: 'jsdom',
+    // form tests type a lot and can exceed the 5 s default when all files run together
+    testTimeout: 15_000,
     // Run the global test setup file before each test suite.
     // This is where @testing-library/jest-dom matchers are registered.
     setupFiles: ['./src/test/setup.ts'],

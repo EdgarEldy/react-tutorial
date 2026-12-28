@@ -11,6 +11,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Button } from '@/components/ui/button'
 import { usePagination } from '@/hooks/usePagination'
+import { useClampPage } from '@/hooks/useClampPage'
 import { formatMoney } from '@/lib/utils'
 import type { AppError } from '@/types/api'
 import { useCustomer, useCustomerOrders } from '../api/useCustomers'
@@ -26,6 +27,7 @@ export function CustomerDetailPage(): JSX.Element {
   const customerQuery = useCustomer(parsedId)
   const { page, setPage, params } = usePagination({ defaultSize: 10 })
   const ordersQuery = useCustomerOrders(parsedId, params)
+  useClampPage(page, ordersQuery.data?.totalPages, setPage)
 
   if (parsedId === undefined) {
     return (

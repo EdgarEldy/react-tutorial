@@ -270,3 +270,35 @@ describe('LoginPage -- submit button', () => {
     expect(screen.getByRole('button', { name: /signing in/i })).toBeDisabled()
   })
 })
+
+describe('LoginPage -- failures and unsafe return URLs', () => {
+  /** Fills both fields and submits the form. */
+  async function signIn(): Promise<void> {
+    await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com')
+    await userEvent.type(screen.getByPlaceholderText('••••••••'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  }
+
+  it('shows the message of a server error', async () => {
+    server.use(
+      http.post(`${BASE}/auth/login`, () =>
+        HttpResponse.json({ success: false, message: 'Server exploded', data: null, timestamp: '' }, { status: 500 }),
+      ),
+    )
+    renderLogin()
+    await signIn()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server exploded')
+  })
+
+  it('goes home when the return URL points to another host', async () => {
+    server.use(
+      http.post(`${BASE}/auth/login`, () => HttpResponse.json(ok(AUTH_RESPONSE))),
+      http.get(`${BASE}/auth/me`, () => HttpResponse.json(ok(USER_RESPONSE))),
+    )
+    renderLogin('/login?returnUrl=//evil.example/x')
+    await signIn()
+
+    expect(await screen.findByText('Home')).toBeInTheDocument()
+  })
+})
