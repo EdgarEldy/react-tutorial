@@ -92,21 +92,14 @@ export function LoginPage(): JSX.Element {
         // Profile load failure is non-fatal; navigation proceeds.
       }
       // Navigate to the return URL if present, otherwise go to the root.
-      const returnUrl = searchParams.get('returnUrl') ?? '/'
+      const requested = searchParams.get('returnUrl')
+      // only paths inside this app: "//host" and absolute URLs fall back to the home page
+      const returnUrl = requested && /^\/(?![/\\])/.test(requested) ? requested : '/'
       navigate(returnUrl, { replace: true })
     },
     onError: (error: AppError) => {
-      // WHY handle UNAUTHENTICATED here instead of in the global handler?
-      // A 401 from POST /auth/login means wrong credentials or locked account.
-      // It must NOT trigger the session-clear redirect that the Axios interceptor
-      // applies to 401s from authenticated endpoints. publicApi does not redirect,
-      // so the error reaches here and we handle it with an inline message.
-      if (error.kind === 'UNAUTHENTICATED') {
-        setAuthError(error.message)
-        return
-      }
-      // FORBIDDEN and VALIDATION are unlikely on login; the global handler
-      // in app/index.tsx covers SERVER and NETWORK.
+      // publicApi does not redirect on 401, so every login failure is shown below the form
+      setAuthError(error.message)
     },
   })
 
