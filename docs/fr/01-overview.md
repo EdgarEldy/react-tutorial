@@ -1,17 +1,34 @@
 # Vue d'ensemble
 
-**React Tutorial** est une application React 19 construite branche après branche. Elle consomme une
-API REST Spring Boot sécurisée par JWT et forme un petit back-office de boutique : **ShopAdmin**.
+[⬅ Mise en place](00-setup.md) · [Architecture ➡](02-architecture.md)
 
-L'objectif est pédagogique : chaque branche ajoute une fonctionnalité et un nombre limité de notions nouvelles.
+## Le projet en quelques mots
+
+**React Tutorial** est une application React 19 construite branche après branche. Elle consomme une API
+REST Spring Boot sécurisée par JWT et forme un petit back-office de boutique, **ShopAdmin** : catalogue,
+clients, commandes et gestion des accès.
+
+Ce n'est pas seulement une application à lancer. C'est un **parcours** : chaque branche ajoute une
+fonctionnalité et un petit nombre de notions, sur la base des précédentes.
+
+## À qui s'adresse ce tutoriel
+
+Il suppose que vous connaissez :
+
+- JavaScript moderne (modules, `async` / `await`, déstructuration) ;
+- les bases de React (composants, propriétés, `useState`, `useEffect`) ;
+- les bases de HTTP (méthodes, codes de statut, JSON) ;
+- les commandes Git courantes.
+
+TypeScript aide, mais peut s'apprendre en chemin.
 
 ## Sommaire
 
 | N° | Document | Contenu |
 |---|---|---|
-| 00 | [Mise en place](00-setup.md) | Installation, lancement, scripts |
-| 01 | Vue d'ensemble (cette page) | But, fonctionnalités, parcours |
-| 02 | [Architecture](02-architecture.md) | Organisation du code, flux des données, état, erreurs |
+| 00 | [Mise en place](00-setup.md) | Installation, premier lancement, dépannage |
+| 01 | Vue d'ensemble (cette page) | But, utilisateurs, parcours, vocabulaire |
+| 02 | [Architecture](02-architecture.md) | Organisation du code et flux des données |
 | 03 | [Conventions](03-conventions.md) | Règles de code et de commits |
 | 04 | [Dépendances](04-dependencies.md) | Chaque bibliothèque et son rôle |
 | 05 | [`feature/core-architecture`](05-core-architecture.md) | Socle technique |
@@ -25,26 +42,53 @@ L'objectif est pédagogique : chaque branche ajoute une fonctionnalité et un no
 | 13 | [Tests et déploiement](13-testing-and-deployment.md) | Vitest, MSW, CI, Docker |
 | 14 | [Limites connues](14-known-limitations.md) | Écarts entre l'intention et le code |
 
-## Fonctionnalités
+**Par où commencer ?**
 
-| Domaine | Ce que l'on peut faire | Accès en lecture | Modification |
-|---|---|---|---|
-| Compte | S'inscrire, activer, se connecter, réinitialiser le mot de passe, gérer son profil | Public, puis connecté | Utilisateur connecté |
-| Administration | Gérer utilisateurs, rôles et permissions | `ADMIN` | `ADMIN` |
-| Catégories | Liste, détail avec produits, CRUD | Public | `ADMIN` |
-| Produits | Liste filtrée, détail avec images, CRUD | Public | `ADMIN` |
-| Clients | Recherche, détail, historique d'achats, CRUD | Connecté | `ADMIN` |
-| Commandes | Liste filtrée, détail, panier, statut, CRUD | Connecté | `ADMIN` |
-| Tableau de bord | Compteurs et commandes récentes | Connecté | — |
+| Vous voulez… | Lisez |
+|---|---|
+| Lancer l'application | 00 |
+| Comprendre le code | 02, puis 05 |
+| Suivre le tutoriel | 00, 02, 03, puis 05 à 11 dans l'ordre |
+| Contribuer | 03 et 14 |
 
-## Pile technique en bref
+## Les utilisateurs
 
-React 19 · TypeScript strict · Vite · React Router 7 · TanStack Query 5 · Zustand · Axios ·
-shadcn/ui (Radix UI) · Tailwind CSS 4 · React Hook Form · Zod · Vitest · Testing Library · MSW
+| Profil | Peut faire |
+|---|---|
+| Visiteur (non connecté) | Parcourir les catégories et les produits, créer un compte |
+| Utilisateur connecté | En plus : tableau de bord, clients, commandes, profil |
+| Administrateur (`ADMIN`) | En plus : créer, modifier, supprimer, gérer utilisateurs, rôles et permissions |
 
-Le détail figure dans [Dépendances](04-dependencies.md).
+## Les écrans
 
-## Ordre des branches
+| Route | Écran | Accès |
+|---|---|---|
+| `/login`, `/register`, `/activate-account` | Connexion et inscription | Public |
+| `/forgot-password`, `/reset-password` | Mot de passe oublié | Public |
+| `/categories`, `/categories/:id` | Catégories | Public |
+| `/products`, `/products/:id` | Produits | Public |
+| `/` | Tableau de bord | Connecté |
+| `/profile` | Mon profil | Connecté |
+| `/customers`, `/customers/:id` | Clients | Connecté |
+| `/orders`, `/orders/:id` | Commandes | Connecté |
+| `/users`, `/roles`, `/permissions` | Administration | `ADMIN` |
+
+## Le modèle métier
+
+```mermaid
+flowchart LR
+  Categorie[Catégorie] -- contient --> Produit
+  Produit -- possède --> Image
+  Utilisateur -- remplit --> Panier
+  Panier -- "validé, devient" --> Commande
+  Commande -- concerne --> Client
+  Commande -- contient --> Ligne[Lignes de commande]
+  Utilisateur -- a --> Role[Rôle] -- donne --> Permission
+```
+
+Ce schéma montre le point de vue de l'interface, d'après le [contrat d'API](../../contracts/API_CONTRACT.md).
+
+## Le parcours d'apprentissage
 
 ```mermaid
 flowchart LR
@@ -55,18 +99,42 @@ flowchart LR
   customers --> orders
 ```
 
-Chaque branche `feature/*` est fusionnée dans `develop`. Une unique pull request de `develop` vers
-`master` clôt le tutoriel. Aucune branche n'est supprimée : on peut relire chaque étape.
+| Branche | Ce que vous construisez | Ce que vous apprenez |
+|---|---|---|
+| `core-architecture` | Le socle | Axios et intercepteurs, gestion d'erreurs, routage, mise en page |
+| `auth` | Comptes et session | JWT, Zustand, React Hook Form, Zod |
+| `rbac` | Administration des accès | Droits, cases à cocher, envoi d'une différence |
+| `categories` | Premier CRUD | `useQuery`, `useMutation`, clés de cache |
+| `products` | Catalogue | Filtres serveur, *debounce*, conflit 409 |
+| `customers` | Fiches clients | Requêtes liées, recherche |
+| `orders` | Panier et commandes | Parcours en plusieurs étapes, statuts |
 
-Pour voir ce qu'une fusion a apporté :
+Chaque branche `feature/*` est fusionnée dans `develop`, puis une unique pull request mène de `develop` à
+`master`. Aucune branche n'est supprimée.
 
 ```bash
-git log --merges --first-parent develop --oneline
-git diff <commit-de-fusion>^1 <commit-de-fusion> --stat
+git checkout feature/categories                        # voir le projet à cette étape
+git log --merges --first-parent develop --oneline      # liste des fusions
+git diff <commit-de-fusion>^1 <commit-de-fusion> --stat  # ce qu'une fusion a apporté
 ```
 
-## Références du projet
+## Vocabulaire
 
-- **Contrat d'API** : [`contracts/API_CONTRACT.md`](../../contracts/API_CONTRACT.md), seule source de vérité pour les types et les points d'accès. Le code du backend n'est jamais consulté.
-- **Spécification** : [`README.md`](../../README.md), la liste des tâches branche par branche.
-- **Maquette** : ShopAdmin, référence visuelle commune (barre latérale indigo, barre supérieure, tableaux, menus « kebab », thème clair et sombre).
+| Terme | Signification |
+|---|---|
+| SPA | Application sur une seule page HTML, mise à jour sans rechargement |
+| API REST | Interface HTTP exposant des ressources (`/products`, `/orders`…) |
+| JWT | Jeton signé qui identifie l'utilisateur et porte ses droits |
+| RBAC | Contrôle d'accès basé sur les rôles |
+| CRUD | Créer, lire, modifier, supprimer |
+| Hook | Fonction React commençant par `use`, qui réutilise de la logique |
+| Cache | Copie locale des données du serveur, gérée par TanStack Query |
+| Invalidation | Déclarer une donnée périmée pour qu'elle soit rechargée |
+| Mutation | Opération qui modifie des données sur le serveur |
+| *Debounce* | Attendre la fin de la saisie avant d'agir |
+
+## Références
+
+- [`contracts/API_CONTRACT.md`](../../contracts/API_CONTRACT.md) : seule source de vérité pour l'API. Le code du backend n'est jamais consulté.
+- [`README.md`](../../README.md) : la spécification et les tâches de chaque branche.
+- Maquette ShopAdmin : référence visuelle (barre latérale indigo, tableaux, menus « kebab », thèmes clair et sombre).
