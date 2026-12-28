@@ -38,6 +38,7 @@ import { createBrowserRouter } from 'react-router-dom'
 // Loaded eagerly because it is on the critical render path.
 import { Shell } from '@/components/layout/Shell'
 import { NotFound } from '@/components/layout/NotFound'
+import { RouteError } from '@/components/layout/RouteError'
 
 // ProtectedRoute redirects to /login when no session is present.
 // RoleRoute further restricts to a specific role.
@@ -138,7 +139,8 @@ export const router = createBrowserRouter([
   // Public auth pages: no shell layout, full-page centered forms.
   // Routes defined in features/auth/auth.routes.tsx.
   // ---------------------------------------------------------------------------
-  ...getPublicAuthRoutes(),
+  // a pathless parent gives the authentication pages the same error screen
+  { errorElement: <RouteError />, children: getPublicAuthRoutes() },
 
   // ---------------------------------------------------------------------------
   // Shell routes: rendered inside the sidebar + toolbar layout
@@ -146,7 +148,7 @@ export const router = createBrowserRouter([
   {
     element: <Shell />,
     // errorElement catches any unhandled render/loader error inside the Shell tree.
-    errorElement: <NotFound />,
+    errorElement: <RouteError />,
     children: [
       // Public (no auth required)
       { path: '/categories', element: <CategoriesPage /> },

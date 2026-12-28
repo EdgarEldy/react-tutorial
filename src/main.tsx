@@ -29,6 +29,9 @@ if (!container) {
   )
 }
 
+// apply the saved theme before the first render so every page, not only the Shell, uses it
+document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark')
+
 createRoot(container).render(
   <StrictMode>
     <App />
