@@ -15,6 +15,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
+import type { AppError } from '@/types/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation } from '@tanstack/react-query'
@@ -33,7 +34,7 @@ import {
 } from '@/components/ui/form'
 
 const forgotSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().min(1, 'Email is required').check(z.email('Enter a valid email address')),
 })
 
 type ForgotFormValues = z.infer<typeof forgotSchema>
@@ -47,6 +48,7 @@ type ForgotFormValues = z.infer<typeof forgotSchema>
 export function ForgotPasswordPage(): JSX.Element {
   // `submitted` replaces the form with the neutral confirmation message
   const [submitted, setSubmitted] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm<ForgotFormValues>({
     resolver: zodResolver(forgotSchema),
@@ -59,16 +61,19 @@ export function ForgotPasswordPage(): JSX.Element {
       // Always show the confirmation, regardless of whether the email exists
       setSubmitted(true)
     },
-    onError: () => {
-      // Even on error (5xx), show the same neutral message.
-      // WHY? The user should not know whether the request reached the server.
-      // If the server is down, they'll try again later; we still don't reveal
-      // whether the email is registered.
+    onError: (error: AppError) => {
+      // a failed delivery must not be reported as sent
+      if (error.kind === 'SERVER' || error.kind === 'NETWORK') {
+        setServerError(error.message)
+        return
+      }
+      // other answers stay neutral so nobody can tell whether the address is registered
       setSubmitted(true)
     },
   })
 
   function onSubmit(values: ForgotFormValues): void {
+    setServerError(null)
     mutation.mutate(values)
   }
 
@@ -124,6 +129,12 @@ export function ForgotPasswordPage(): JSX.Element {
                 </FormItem>
               )}
             />
+
+            {serverError && (
+              <p className="text-sm font-medium text-destructive" role="alert">
+                {serverError}
+              </p>
+            )}
 
             <Button type="submit" className="w-full" disabled={mutation.isPending}>
               {mutation.isPending ? 'Sending...' : 'Send reset link'}
