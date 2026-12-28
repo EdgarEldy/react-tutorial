@@ -14,6 +14,8 @@
  */
 
 import { QueryClient } from '@tanstack/react-query'
+import { toast } from '@/lib/toast'
+import type { AppError } from '@/types/api'
 
 /**
  * Global TanStack Query client.
@@ -39,6 +41,15 @@ export const queryClient = new QueryClient({
       staleTime: 60_000,
       // Retry failed queries once before exposing the error state to the UI.
       retry: 1,
+    },
+    mutations: {
+      // declared here because setDefaultOptions() would replace the query defaults above
+      onError: (error) => {
+        // the Axios interceptors reject with AppError, not with a plain Error
+        const { kind, message } = error as unknown as AppError
+        // other kinds are shown inline by the page or dialog that owns the form
+        if (kind === 'FORBIDDEN' || kind === 'SERVER' || kind === 'NETWORK') toast.error(message)
+      },
     },
   },
 })
