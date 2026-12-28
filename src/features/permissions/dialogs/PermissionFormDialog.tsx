@@ -36,8 +36,8 @@ import type { AppError } from '@/types/api'
 
 /** Zod schema: both resource and action are required and must not be blank. */
 const schema = z.object({
-  resource: z.string().min(1, 'Resource is required'),
-  action: z.string().min(1, 'Action is required'),
+  resource: z.string().trim().min(1, 'Resource is required'),
+  action: z.string().trim().min(1, 'Action is required'),
 })
 
 type FormValues = z.infer<typeof schema>

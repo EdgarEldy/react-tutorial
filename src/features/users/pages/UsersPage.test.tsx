@@ -364,3 +364,25 @@ describe('UsersPage -- 422 inline error on delete', () => {
     })
   })
 })
+
+describe('UsersPage -- own account before the profile is loaded', () => {
+  it('disables delete on the row matching the token subject', async () => {
+    useAuthStore.setState({ currentUser: null, claims: { sub: 'ada', roles: ['ADMIN'], permissions: [], exp: 0, jti: '1' } })
+    const self = { id: 9, first_name: 'Ada', last_name: 'L', username: 'ada', email: 'ada@x.io', enabled: true, account_locked: false, roles: [] }
+    server.use(
+      http.get(`${BASE}/users`, () =>
+        HttpResponse.json({
+          success: true,
+          message: 'OK',
+          data: { content: [self], page: 0, size: 10, totalElements: 1, totalPages: 1 },
+          timestamp: '',
+        }),
+      ),
+    )
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: /open menu/i }))
+
+    expect(await screen.findByRole('menuitem', { name: /delete/i })).toHaveAttribute('data-disabled')
+  })
+})
