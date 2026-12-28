@@ -1,20 +1,28 @@
 # Mise en place
 
-[⬅ Sommaire](01-overview.md) · [Vue d'ensemble ➡](01-overview.md)
+[⬅ Sommaire](01-overview.md) · [Architecture ➡](02-architecture.md)
 
-Ce guide permet d'installer le projet, de le lancer et de vérifier qu'il fonctionne.
+Comptez quatre étapes : vérifier les outils, installer, démarrer le backend, démarrer le frontend.
 
 ## Prérequis
 
 | Outil | Version | Pourquoi |
 |---|---|---|
 | Node.js | 24 recommandé, au minimum 22.22.2 | Vite, Vitest, jsdom, ESLint et MSW exigent une version récente |
-| npm | fourni avec Node.js | Installation des dépendances et scripts |
+| npm | fourni avec Node.js | Dépendances et scripts |
 | Git | récente | Récupérer le dépôt et naviguer entre les branches |
-| Backend [`spring-boot-tutorial`](https://github.com/EdgarEldy/spring-boot-tutorial) | en cours d'exécution sur `http://localhost:8080` | L'application n'a pas de données propres : tout vient de l'API |
-| Docker (facultatif) | récente | Lancer la version de production avec nginx |
+| Backend [`spring-boot-tutorial`](https://github.com/EdgarEldy/spring-boot-tutorial) | sur `http://localhost:8080` | Toutes les données viennent de l'API |
+| Docker (facultatif) | récente | Version de production avec nginx |
 
-## Installation
+Vérifiez vos versions :
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+## Étape 1 : installer
 
 ```bash
 git clone https://github.com/EdgarEldy/react-tutorial.git
@@ -23,52 +31,79 @@ git checkout develop
 npm install
 ```
 
-## Démarrer le backend
+## Étape 2 : démarrer le backend
 
-Dans le dépôt `spring-boot-tutorial` :
+Dans le dépôt `spring-boot-tutorial`, au choix :
 
 ```bash
 docker-compose up
-# ou : mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-La documentation interactive de l'API (Swagger UI) est disponible sur `http://localhost:8080/swagger-ui.html`.
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
 
-## Démarrer le frontend
+**Contrôle** : `http://localhost:8080/swagger-ui.html` affiche la documentation interactive de l'API.
+
+## Étape 3 : démarrer le frontend
 
 ```bash
 npm run dev
 ```
 
-L'application écoute sur `http://localhost:5173`.
+**Contrôle** : `http://localhost:5173/categories` affiche la liste des catégories, sans connexion. Une
+liste vide est normale sur une base neuve.
 
 ### Le proxy de développement
 
-Le navigateur appelle `/api/v1/...` sur le serveur Vite, qui transmet la requête à `http://localhost:8080`.
-Il n'y a donc aucun problème de CORS et aucune adresse de serveur à écrire dans le code.
-La configuration se trouve dans [`vite.config.ts`](../../vite.config.ts).
+```mermaid
+flowchart LR
+  N[Navigateur] -- "localhost:5173/api/v1/..." --> V[Serveur Vite] --> B["localhost:8080"]
+```
+
+Il n'y a donc pas de problème de CORS et aucune adresse de serveur dans le code. Configuration :
+[`vite.config.ts`](../../vite.config.ts).
+
+## Étape 4 : créer un compte
+
+1. Ouvrez `/register` et remplissez le formulaire.
+2. Le backend envoie un code à 6 chiffres par e-mail : sa configuration d'envoi doit donc fonctionner.
+3. Saisissez l'e-mail et le code sur `/activate-account`.
+4. Connectez-vous sur `/login`.
+
+Les écrans d'administration exigent le rôle `ADMIN`. L'attribution du premier administrateur dépend du
+backend : consultez la documentation de `spring-boot-tutorial`.
 
 ## Variables d'environnement
 
 | Variable | Valeur par défaut | Rôle |
 |---|---|---|
-| `VITE_API_BASE_URL` | `/api/v1` | Préfixe de toutes les requêtes HTTP (voir `src/lib/axios.ts`) |
+| `VITE_API_BASE_URL` | `/api/v1` | Préfixe de toutes les requêtes (`src/lib/axios.ts`) |
 
-Aucun fichier `.env` n'est nécessaire en développement.
+Aucun fichier `.env` n'est nécessaire en développement. Pour une valeur personnelle, créez `.env.local`,
+ignoré par Git.
 
-## Scripts disponibles
+## Scripts
 
 | Commande | Effet |
 |---|---|
 | `npm run dev` | Serveur de développement avec rechargement à chaud |
 | `npm run lint` | Analyse statique avec ESLint |
-| `npm test` | Lance tous les tests une fois |
-| `npm run test:watch` | Relance les tests à chaque modification |
+| `npm test` | Tous les tests, une fois |
+| `npm run test:watch` | Tests relancés à chaque modification |
 | `npm run test:coverage` | Tests avec rapport de couverture |
-| `npm run build` | Vérification des types (`tsc -b`) puis build de production |
-| `npm run preview` | Sert localement le résultat du build |
+| `npm run build` | Vérification des types puis build dans `dist/` |
+| `npm run preview` | Sert le résultat du build |
 
-## Vérifier l'installation
+Pour ne tester qu'une fonctionnalité :
+
+```bash
+npx vitest run src/features/categories
+```
+
+Les tests n'ont pas besoin du backend : les requêtes sont simulées par MSW.
+
+## Vérifier l'ensemble
 
 ```bash
 npm run lint
@@ -78,11 +113,23 @@ npm run build
 
 > Selon la branche extraite, certains tests peuvent échouer : voir les [limites connues](14-known-limitations.md).
 
-## Problèmes fréquents
+## Avec Docker
+
+```bash
+docker-compose up --build
+```
+
+L'application est servie par nginx sur `http://localhost:3000`. L'image `spring-boot-tutorial:latest`
+déclarée dans `docker-compose.yml` doit exister au préalable.
+
+## Dépannage
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| Message « Unable to connect » ou erreur 502 / 500 sur les listes | Le backend n'est pas démarré | Démarrer le backend sur le port 8080 |
-| Le port 5173 est occupé | Un autre serveur Vite tourne déjà | L'arrêter, ou utiliser le port proposé par Vite |
-| Erreur `EBADENGINE` à l'installation | Version de Node.js trop ancienne | Passer à Node.js 24 |
-| Retour immédiat à la page de connexion | Jeton expiré ou refusé par le backend | Se reconnecter |
+| Erreur sur les listes (500, 502 ou « Unable to connect ») | Backend arrêté | Le démarrer sur le port 8080 |
+| Port 5173 occupé | Un autre serveur Vite tourne | L'arrêter, ou utiliser le port proposé |
+| `EBADENGINE` à l'installation | Node.js trop ancien | Passer à Node.js 24 |
+| Retour à `/login` après un rechargement | Défaut connu de restauration de session | Se reconnecter ; voir les [limites connues](14-known-limitations.md) |
+| Retour à `/login` en cours d'usage | Jeton expiré ou refusé | Se reconnecter |
+| Aucun e-mail d'activation | Envoi d'e-mails non configuré côté backend | Vérifier la configuration du backend |
+| Menu « Admin » absent | Le compte n'a pas le rôle `ADMIN` | Attribuer le rôle, puis se reconnecter |
